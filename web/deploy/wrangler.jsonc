@@ -1,0 +1,21 @@
+// Cloudflare Workers static deployment for bs.leige.online（唱歌变声网页）
+// 部署前先同步页面文件到 public/（web 根下的 index.html 与 dsp.js）：
+//   cp ../index.html ../dsp.js public/
+// 部署（API Token 方式，不用浏览器 OAuth）：
+//   cd web/deploy && CLOUDFLARE_API_TOKEN=$(cat /d/cc/codex/ai-mirror/.cf-token) \
+//     node /d/cc/codex/ai-mirror/node_modules/wrangler/bin/wrangler deploy
+// custom_domain 路由会在 leige.online zone 里自动创建 bs 子域 DNS 记录与证书。
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bs-voice-web",
+  "compatibility_date": "2026-11-28",
+  // Assets-only worker：无 main，纯静态文件直出
+  "assets": {
+    "directory": "./public",
+    // 未知路径回退 index.html
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    { "pattern": "bs.leige.online", "custom_domain": true }
+  ]
+}

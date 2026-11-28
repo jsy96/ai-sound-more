@@ -4,6 +4,10 @@
 
 ## 更新记录
 
+- **2026-11-28（第三批补 7：部署到 bs.leige.online，网页 v1.0.261128-8）**
+  - 新增 `web/deploy/`：Cloudflare Workers assets-only 静态部署（`wrangler.jsonc` + `public/`），自定义域 `bs.leige.online`（同账号 leige.online zone 自动建 DNS+证书）
+  - 部署方法：先把 `web/index.html`、`web/dsp.js` 拷进 `web/deploy/public/`，再带 `CLOUDFLARE_API_TOKEN` 用 wrangler deploy（token 沿用 ai-mirror 项目的 `.cf-token`）
+  - HTTPS 域名下浏览器麦克风录音权限可用（file:// 之外的最佳打开方式）
 - **2026-11-28（第三批补 6：A-B 段两路共享，网页 v1.0.261128-7）**
   - 应老金要求：原声与变声**共用同一个 A-B 段**——在任意一块波形上拖选或打点，另一块立即同步为完全相同的区间，两路 ▶ 都只循环此段
   - 时长不同的效果（变速/混响尾巴）自动适配：B 超长截到该路末尾；A 点放不下的路回退正常播放（不硬截出迷你循环）；换效果**保留**共享段，换音频才清除
@@ -114,7 +118,7 @@ ai-sound-more/
 
 ```
 双击 web/start.bat      # 起本地服务并自动开浏览器（http://localhost:8000/web/）
-（备用：直接双击 web/index.html 也能离线用，但推荐走 start.bat）
+在线版：https://bs.leige.online   （Cloudflare Workers 静态部署，见 web/deploy/）
 ```
 
 录音 / 拖入音频 → 点效果卡片（自动处理）→ 波形上点选试听 → ⬇ 导出 WAV。推荐 Chrome / Edge。

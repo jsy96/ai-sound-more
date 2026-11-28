@@ -12,3 +12,4 @@ assets/*.parquet
 models--*/
 .locks/
 CACHEDIR.TAG
+.wrangler/
