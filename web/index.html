@@ -242,7 +242,7 @@
       ① 点「🎤 录音」（浏览器会请求麦克风权限），再点一次结束；也可 📁 导入或直接把音频文件拖进页面。<br>
       ② 点上方任意效果立即处理，结果出现在底部波形；「🎲 随机搞怪」每次随机一套参数，多抽几次有惊喜。<br>
       ③ 「🎛 微调」里 22 个滑杆任意改（拖动自动重处理），调好了可「💾 存为我的预设」加入列表。<br>
-      ④ 点两块波形可从任意位置试听；「▶ 原声 / ▶ 播放效果」对比；满意后「⬇ 导出 WAV」。<br>
+      ④ 「▶」兼播放/暂停：暂停记住进度，再点从原位置继续（按钮显示续播时间）；「⏹」播放中=暂停，已暂停=回到开头；点波形可从任意位置开始；满意后「⬇ 导出 WAV」。<br>
       ⑤ 全程浏览器本地运算，无上传。推荐 Chrome / Edge；麦克风需要 https / localhost / 本地文件环境，否则用导入。双击 <b>start.bat</b> 一键起服务。
     </div>
   </div>
@@ -258,7 +258,7 @@
 /* =====================================================================
  * 唱歌变声网页 UI（单屏布局） — ai-sound-more/web  版本见 APP_VERSION
  * ===================================================================== */
-const APP_VERSION = 'v1.0.261128-3';
+const APP_VERSION = 'v1.0.261128-4';
 
 const $ = id => document.getElementById(id);
 const verTag = $('verTag'), verFoot = $('verFoot');
@@ -380,6 +380,7 @@ let srcData = null;     // {chs, sr} 掐头去尾后
 let outData = null;     // {chs, sr} 处理后
 let activeId = null, activeName = null, customDirty = false;
 let curPlay = null;     // {which, node, t0, dur}
+let posO = 0, posP = 0; // 各自记住的播放进度（秒），暂停后继续用
 let rafId = 0;
 let rendering = false, pendingRender = false, renderTimer = 0;
 
@@ -453,30 +454,60 @@ function paintWave(cv, frac, accent) {
   }
 }
 function paintAll() {
-  paintWave(cvO, 0); paintWave(cvP, 0);
+  // 暂停时进度线停在记住的位置
+  const fO = srcData && posO > 0.05 ? Math.min(1, posO / (srcData.chs[0].length / srcData.sr)) : 0;
+  const fP = outData && posP > 0.05 ? Math.min(1, posP / (outData.chs[0].length / outData.sr)) : 0;
+  paintWave(cvO, fO, '#9aa6d5');
+  paintWave(cvP, fP);
   $('durO').textContent = srcData ? fmtDur(srcData.chs[0].length / srcData.sr) : '--:--';
   $('durP').textContent = outData ? fmtDur(outData.chs[0].length / outData.sr) : '--:--';
 }
 
-/* ---------------- 播放 ---------------- */
-function stopPlay() {
+/* ---------------- 播放（记住进度：暂停后继续） ---------------- */
+function killPlay() {  // 停掉当前播放节点（不记进度，供数据更新时用）
   if (curPlay) { try { curPlay.node.onended = null; curPlay.node.stop(); } catch (e) {} curPlay = null; }
   if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+}
+function pausePlay() { // 暂停：记住当前进度，波形停在原位
+  if (!curPlay) return;
+  const t = AC ? Math.max(0, Math.min(curPlay.dur, AC.currentTime - curPlay.t0)) : 0;
+  if (curPlay.which === 'orig') posO = t; else posP = t;
+  killPlay();
+  updatePlayBtns();
   paintAll();
+}
+function togglePlay(which) { // ▶ 键两用：正在播→暂停；否则从记住的位置继续
+  if (curPlay && curPlay.which === which) { pausePlay(); return; }
+  play(which);
+}
+function updatePlayBtns() {
+  const o = !!(curPlay && curPlay.which === 'orig');
+  const p = !!(curPlay && curPlay.which === 'proc');
+  $('btnPlayO').innerHTML = o ? '⏸ 暂停' : (posO > 0.05 ? '▶ 继续 ' + fmtDur(posO) : '▶ 原声');
+  $('btnPlayP').innerHTML = p ? '⏸ 暂停' : (posP > 0.05 ? '▶ 继续 ' + fmtDur(posP) : '▶ 播放效果');
 }
 function play(which, offset) {
   const d = which === 'orig' ? srcData : outData;
   if (!d) { toast(which === 'orig' ? '还没有原声，先录音或导入' : '先点一个效果处理'); return; }
-  stopPlay();
+  if (curPlay) pausePlay();  // 切换音源/重定位时，先保存另一路的进度
   const ctx = ac();
   const buf = ctx.createBuffer(d.chs.length, d.chs[0].length, d.sr);
   for (let c = 0; c < d.chs.length; c++) buf.copyToChannel(d.chs[c], c);
   const node = ctx.createBufferSource();
   node.buffer = buf; node.connect(ctx.destination);
-  const off = Math.max(0, Math.min(offset || 0, buf.duration - 0.01));
+  const start = offset != null ? offset : (which === 'orig' ? posO : posP);
+  const off = Math.max(0, Math.min(start, buf.duration - 0.01));
   curPlay = { which, node, t0: ctx.currentTime - off, dur: buf.duration };
-  node.onended = () => { if (curPlay && curPlay.node === node) { curPlay = null; paintAll(); } };
+  node.onended = () => {  // 自然播完：进度归零，下次从头开始
+    if (curPlay && curPlay.node === node) {
+      if (which === 'orig') posO = 0; else posP = 0;
+      killPlay();
+      updatePlayBtns();
+      paintAll();
+    }
+  };
   node.start(0, off);
+  updatePlayBtns();
   rafLoop();
 }
 function rafLoop() {
@@ -608,6 +639,7 @@ function applyTrim() {
   }
   srcData = { chs: rawSrc.chs.map(c => c.slice(s0, s1)), sr };
   outData = null;
+  killPlay(); posO = 0; posP = 0; updatePlayBtns();  // 音源变了，进度重置
   updatePeaks(cvO, srcData); updatePeaks(cvP, null);
   paintAll();
   if (activeId) scheduleRender();
@@ -743,9 +775,11 @@ async function render() {
     const t0 = performance.now();
     const chs = VDSP.processPipeline(srcData.chs, srcData.sr, P);
     outData = { chs, sr: srcData.sr };
+    if (curPlay && curPlay.which === 'proc') killPlay();
+    posP = 0;  // 新效果从头播
     const ms = performance.now() - t0;
     hideOverlay();
-    updatePeaks(cvP, outData); paintAll();
+    updatePeaks(cvP, outData); paintAll(); updatePlayBtns();
     status(`「${activeName || '自定义'}」完成 ${(ms / 1000).toFixed(1)}s`);
     if ($('autoChk').checked) play('proc');
   } catch (e) {
@@ -758,9 +792,15 @@ async function render() {
 }
 
 /* ---------------- 播放控制 ---------------- */
-$('btnPlayO').addEventListener('click', () => play('orig'));
-$('btnPlayP').addEventListener('click', () => play('proc'));
-$('btnStop').addEventListener('click', stopPlay);
+$('btnPlayO').addEventListener('click', () => togglePlay('orig'));
+$('btnPlayP').addEventListener('click', () => togglePlay('proc'));
+$('btnStop').addEventListener('click', () => {
+  // ⏹ 两用：播放中 = 暂停（保留进度）；已暂停 = 进度归零回到开头
+  if (curPlay) { pausePlay(); return; }
+  posO = 0; posP = 0;
+  updatePlayBtns(); paintAll();
+  toast('已回到开头');
+});
 
 /* ---------------- 导出 WAV ---------------- */
 function encodeWav(chs, sr) {
@@ -875,7 +915,7 @@ function init() {
   renderCustomChips();
   sizeCanvas(cvO); sizeCanvas(cvP);
   updatePeaks(cvO, null); updatePeaks(cvP, null);
-  paintAll();
+  paintAll(); updatePlayBtns();
   window.addEventListener('resize', () => {
     sizeCanvas(cvO); sizeCanvas(cvP);
     updatePeaks(cvO, srcData); updatePeaks(cvP, outData);
