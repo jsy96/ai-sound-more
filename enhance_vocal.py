@@ -47,7 +47,7 @@ from pedalboard import (
     Reverb,
 )
 
-APP_VERSION = "v1.0.261128-2"
+APP_VERSION = "v1.0.261128-3"
 
 TARGET_LUFS = -15.0
 CEILING_DBTP = -1.0
@@ -147,8 +147,8 @@ def main() -> None:
     audio, sr = sf.read(wav, dtype="float64", always_2d=False)
     if wav != src:
         os.unlink(wav)
-    if audio.ndim > 1:
-        audio = audio.T  # pedalboard expects (channels, samples)
+    # pedalboard expects (channels, samples); mono input becomes (1, samples)
+    audio = audio[np.newaxis, :] if audio.ndim == 1 else audio.T
     print(f"input: {src}  {audio.shape[1] / sr:.2f}s @ {sr} Hz")
 
     variants = [("enhanced", CLEAN_CHAIN), ("enhanced_stage", STAGE_CHAIN)]

@@ -1,85 +1,139 @@
 # ai-sound-more
 
-让手机录制的清唱更好听：音频体检 + 自动化增强处理链。
+让手机录制的清唱更好听：音频体检 → 修音准 → 自动编配伴奏 → AI 换声，全流程本地处理。
 
 ## 更新记录
 
-- **2026-11-28（v1.0.261128-2）**
-  - 完成原始录音分析与两版增强成品：`enhanced/20261128_084751_enhanced.m4a`（干净增强版）、`enhanced/20261128_084751_enhanced_stage.m4a`（舞台混响版）
-  - 实测复核（ffmpeg EBU R128 独立验证）：原始 -25.8 LUFS / -13.1 dBTP → 成品 -15.3 LUFS / -3.2 dBTP
-  - `enhance_vocal.py`：支持任意 ffmpeg 可解码输入（m4a/mp3 自动预解码），中间 wav 自动清理；修复 pedalboard `Limiter` 自动增益导致响度超标的问题（改用按需衰减 + `Clipping` 兜底）
-  - `analyze_audio.py`：分频段能量分析（定位"低频过重、高频偏暗"问题）
+- **2026-11-28（第二批：修音准 + 自动伴奏 + AI 换声）**
+  - **① 修音准**（`autotune_vocal.py` v1.1.261128-1）：WORLD 声码器音符级吸附，F# 小调音阶模式，音符中心偏差中位数 23.8c→8.0c，超 20c 音符 22→6 个，保留颤音与共振峰
+  - **② 自动伴奏**（`auto_accompaniment.py` v1.1.261128-1）：自由清唱无歌词无节拍，改为**跟唱式编配**——Krumhansl-Schmuckler 调性检测（F# 小调）→ 乐句分割 → 功能和声 DP 配和弦（i-VII-iv-i-V-iv-V-i）→ 弦乐铺底+贝斯+八音盒拨弦合成（纯 numpy），成品 -14.3 LUFS
+  - **③ AI 换声**（seed-vc，`mix_final.py` v1.1.261128-2）：零样本歌声转换，参考音色取自 ACE-Opencpop 开源数据集（专业女声），f0 条件保持旋律 + 升八度（半音移位 12），中位基频 219.7→424.0 Hz 验证通过；AI 人声再过增强链并与伴奏混音，-14.0 LUFS
+  - 踩坑与修复（重要）：
+    - 本机 torch **2.4.0 多线程 BLAS 数值损坏**（≥2 线程即输出全 NaN，1 线程正常，numpy/OpenBLAS 正常 → 非硬件问题）；升级 **torch 2.7.1 修复**，且推理速度 2599s/步 → 63s/步（快 41 倍）
+    - pedalboard `Limiter` 内置自动增益会破坏响度目标（改用按需衰减+`Clipping` 兜底）
+    - 线上 ai-mirror Worker（v1.0.261117-6）未回传 `x-repo-commit` 头，huggingface_hub ≥0.28 校验失败 → 用 `fetch_models.sh` 预填 HF 缓存布局 + `HF_HUB_OFFLINE=1` 绕过（**建议按新模板重新部署 Worker**）
+    - PyPI 直连极慢 → 大 wheel 走 ai-mirror（`pythonhosted.org` 在白名单），小包走阿里云 `--index-url`
+  - 最终成品 5 个，见 `final/` 目录
+- **2026-11-28（第一批：分析与增强）**
+  - 完成原始录音分析与两版增强成品；实测复核：原始 -25.8 LUFS → 成品 -15.3 LUFS（ffmpeg EBU R128 独立验证）
+  - `enhance_vocal.py`（v1.0.261128-3，支持单声道输入）：EQ/压缩/响度全链；`analyze_audio.py` 频段体检
   - 项目上传至 github.com/jsy96/ai-sound-more
 
-## 项目用途
+## 最终成品（`final/`）
 
-对手机/麦克风干录的人声清唱做自动化后期，解决干录常见四问题：
+| 文件 | 内容 | 响度 |
+|---|---|---|
+| `v1_autotuned_original_voice_with_accompaniment.m4a` | 本人声：修音准 + 增强链 + 自动伴奏 | -14.3 LUFS |
+| `v2_ai_female_voice_with_accompaniment.m4a` | AI 女声（保留旋律，升八度）+ 增强链 + 自动伴奏 | -14.0 LUFS |
+| `v3_ai_female_voice_solo_enhanced.m4a` | AI 女声独唱，增强链（无伴奏） | -16.1 LUFS |
+| `v3b_ai_female_voice_solo_stage_reverb.m4a` | 同上 + 板式混响 | -16.1 LUFS |
+| `accompaniment_only.wav` | 纯伴奏（弦乐铺底 + 贝斯 + 八音盒拨弦） | -21 LUFS |
 
-| 问题（实测） | 处理手段 |
-|---|---|
-| 低频过重：80–250 Hz 比中频高 17 dB（手机近讲效应，声音闷） | 低架滤波 250 Hz -3 dB |
-| 高频偏暗：2–6 kHz 比中频低 11 dB，缺乏穿透力 | 峰值滤波 3.5 kHz +3.5 dB、高架 8 kHz +3 dB |
-| 整体太轻：-25.8 LUFS（成品标准 -14 ~ -16），动态起伏大（LRA 7.8） | 压缩器 3:1 + 响度归一化 -15 LUFS |
-| 干录无空间感 | 板式混响（仅 stage 版，湿声 18%） |
+## 全流程管线
 
-另外做了 80 Hz 高通清掉隆隆声（该频段信噪比仅 15 dB）。录音本身很干净（信噪比约 55 dB），**无需降噪**。
+```
+20261128_084751.m4a（原始干唱 25s，AAC 48k，实测 -25.8 LUFS）
+  ├─ analyze_audio.py          频段体检 → 低频过重/高频偏暗/动态大
+  ├─ autotune_vocal.py         WORLD 修音准（chromatic 或 --scale F#:min）
+  │    └─ tuned_mono.wav
+  ├─ auto_accompaniment.py     调性检测 + 和声 DP + 跟唱式合成 + 混音
+  │    ├─ accompaniment_only（纯伴奏）
+  │    └─ v1 成品（本人声+伴奏）
+  └─ seed-vc（CPU）            零样本歌声转换 → AI 女声
+       └─ mix_final.py         AI 人声增强 + 与伴奏混音 → v2/v3 成品
+```
 
 ## 目录结构
 
 ```
 ai-sound-more/
-├── 20261128_084751.m4a        # 原始录音（AAC 48kHz 立体声，25 秒，手机录音笔）
-├── enhanced/                   # 增强成品
-│   ├── 20261128_084751_enhanced.m4a        # 干净增强版：EQ+压缩+响度
-│   └── 20261128_084751_enhanced_stage.m4a  # 舞台混响版：再加板式混响
-├── analyze_audio.py            # 频段能量体检脚本
-├── enhance_vocal.py            # 增强主脚本（v1.0.261128-2）
-├── spectrogram.png             # 原始录音声谱图（分析用）
+├── 20261128_084751.m4a     # 原始录音
+├── final/                   # 5 个最终成品（上表）
+├── accomp/                  # 中间成品（增强人声、混音、伴奏）
+├── assets/
+│   ├── opencpop_ref5.wav    # 换声参考音色（ACE-Opencpop 单段 5.7s，开源数据集）
+│   └── ace_opencpop.parquet # 参考数据来源（gitignore，280MB）
+├── analyze_audio.py         # 频段能量体检
+├── enhance_vocal.py         # 增强链（EQ/压缩/响度，v1.0.261128-3）
+├── autotune_vocal.py        # 音符级修音准（v1.1.261128-1）
+├── auto_accompaniment.py    # 自动编配伴奏（v1.1.261128-1）
+├── mix_accompaniment.py     # 外部伴奏对齐混音（DTW，备用工具）
+├── mix_final.py             # 换声后最终混音（v1.1.261128-2）
+├── fetch_models.sh          # 经 ai-mirror 预填 HF 模型缓存
+├── seed-vc/                 # 歌声转换引擎（gitignore，git clone）
+├── models/                  # SVC 权重与配置（gitignore，820MB）
+├── .venv-seedvc/            # seed-vc 独立 venv（gitignore，torch 2.7.1 CPU）
+├── spectrogram.png          # 原始录音声谱图
 └── README.md
 ```
 
 ## 使用方式
 
-本机 Python 用 uv 管理（无系统 Python），依赖全部通过 `--with` 即时引入。
+本机 Python 用 uv 管理；`seed-vc` 用独立 venv（`.venv-seedvc`，Python 3.10 + torch 2.7.1+cpu，多线程正常）。
 
-### 1. 增强一段清唱（任意 ffmpeg 可解码格式）
-
-```bash
-uv run --no-project --with pedalboard --with numpy --with soundfile --with pyloudnorm \
-    enhance_vocal.py <输入音频> <输出目录>
-# 例：
-uv run --no-project --with pedalboard --with numpy --with soundfile --with pyloudnorm \
-    enhance_vocal.py 20261128_084751.m4a enhanced
-```
-
-输出 `<文件名>_enhanced.m4a`（干净版）与 `<文件名>_enhanced_stage.m4a`（混响版）。
-处理链参数集中在脚本顶部常量（`TARGET_LUFS`、EQ/压缩/混响参数），可按需调。
-
-### 2. 频段体检（需要 wav 输入，可用 `ffmpeg -i xx.m4a xx.wav` 先转）
+### 1. 体检 + 增强 + 修音准 + 自动伴奏
 
 ```bash
-uv run --no-project --with numpy --with soundfile analyze_audio.py <输入.wav>
+# 频段体检（需 wav）
+uv run --no-project --with numpy --with soundfile analyze_audio.py <input.wav>
+
+# 增强（任意 ffmpeg 可解码格式，输出 <名>_enhanced / <名>_enhanced_stage）
+uv run --no-project --with pedalboard --with numpy --with soundfile --with pyloudnorm \
+    enhance_vocal.py <input> <outdir>
+
+# 修音准（chromatic 或指定调式音阶）
+uv run --no-project --with numpy --with soundfile --with pyworld \
+    autotune_vocal.py <in.wav> <out.wav> [--scale "F#:min"]
+
+# 自动伴奏 + 混音（输入单声道 48k wav，输出成品与纯伴奏）
+uv run --no-project --with numpy --with soundfile --with scipy --with pyworld \
+    --with pedalboard --with pyloudnorm auto_accompaniment.py <mono_48k.wav> <outdir>
 ```
 
-输出各频段人声/底噪能量差，用于判断是否需要降噪、EQ 往哪个方向调。
+### 2. AI 换声（seed-vc，CPU 约 25 分钟）
+
+```bash
+# 一次性准备：克隆仓库、建 venv、下载模型（经 ai-mirror 预填缓存）
+git clone --depth 1 https://github.com/Plachtaa/seed-vc.git seed-vc
+uv venv .venv-seedvc --python 3.10
+uv pip install --python .venv-seedvc/Scripts/python.exe --index-url https://mirrors.aliyun.com/pypi/simple/ \
+    torch==2.7.1 torchaudio==2.7.1 numpy==1.26.4 librosa==0.10.2 pyyaml munch einops \
+    transformers==4.46.3 "huggingface-hub>=0.28.1" scipy soundfile descript-audio-codec
+cd seed-vc && bash ../fetch_models.sh && cp ../models/DiT_svc_v2.pth{,.bak}  # 权重经镜像另存 models/
+
+# 转换（22 线程 + fp32 + 本地化模型）
+cd seed-vc && OMP_NUM_THREADS=22 MKL_NUM_THREADS=22 HF_HUB_OFFLINE=1 \
+  ../.venv-seedvc/Scripts/python.exe -c "
+import torch; torch.set_num_threads(22)
+import runpy, sys
+sys.argv = ['inference.py', '--source', '../tuned_mono.wav', '--target', '../assets/opencpop_ref5.wav',
+            '--output', '../vc_out', '--diffusion-steps', '20', '--f0-condition', 'True',
+            '--auto-f0-adjust', 'False', '--semi-tone-shift', '12', '--fp16', 'False',
+            '--checkpoint', '../models/DiT_svc_v2.pth', '--config', '../models/config_svc_local.yml']
+runpy.run_path('inference.py', run_name='__main__')"
+
+# 最终混音（AI 人声 + 伴奏）
+cd .. && uv run --no-project --with numpy --with soundfile --with scipy \
+    --with pedalboard --with pyloudnorm mix_final.py <converted.wav> <accompaniment.wav> <out.m4a>
+```
 
 ## 处理链细节
 
-```
-高通 80Hz → 低架 250Hz(-3dB) → 峰值 3.5kHz(+3.5dB, Q1.0) → 高架 8kHz(+3dB)
-→ 压缩(-24dB, 3:1, 5ms/120ms) → [仅stage: 板式混响 room0.40/wet0.18]
-→ 响度归一化 -15 LUFS → 峰值保护 -1dBTP
-```
+**修音准**：WORLD harvest 基频 → 音符分段（静音间隙 + 音高跳变）→ 每音符恒定比例移调吸附到目标音阶 → cheaptrick/d4c 保持共振峰与噪声成分 → 重合成。恒定比例缩放保留颤音深度（音分值不变）。
 
-注意事项（踩过的坑）：pedalboard 的 `Limiter` 基于 JUCE 实现，内置自动补偿增益，会把输出硬抬到阈值附近（实测 +4.5 dB，导致 -15 LUFS 目标变成 -10.5），所以本脚本用"按需衰减 + `Clipping` 兜底"代替。
+**自动伴奏**：不做节拍网格，直接贴着歌者音符走——每个和弦段在歌者起音瞬间触发弦乐铺底（加性锯波+低通+ADSR）与贝斯根音，歌者每个起音点触发低八度最近和弦音的八音盒拨弦。和弦选择 = 时值加权旋律匹配 + 功能和声转移先验（V→i 等）的 DP，结尾强制收主和弦。
 
-## 进一步可做（本项目未包含）
+**增强链**：高通 80Hz → 低架 250Hz(-3dB) → 峰值 3.5kHz(+3.5dB) → 高架 8kHz(+3dB) → 压缩(3:1) → 响度归一 -15 LUFS（成品混音母带 -14）→ 峰值保护 -1dBTP。
 
-- **修音准**：跑调修正需 Melodyne / Auto-Tune 类工具，或开源方案（如 librosa + PSOLA 手动移调），按句处理效果最好
-- **加伴奏**：找同名伴奏（卡拉 OK 版）对齐混音，人声按上述成品响度再和伴奏平衡（约 -18 LUFS 埋进混音）
-- **AI 音色转换**：RVC / so-vits-svc 把音色换成更专业的歌手（改变了"某人"本人声音，属于另一种玩法）
+## 本机环境备忘（踩坑记录）
+
+- **torch 2.4.0 多线程 BLAS 在本机输出 NaN**（≥2 线程必现，whisper/DiT 全炸），已锁定用 2.7.1
+- ai-mirror 线上 Worker 版本落后于模板（缺 `x-repo-commit` 回传），hf_hub ≥0.28 无法直接走镜像下载 → `fetch_models.sh` 预填缓存 + `HF_HUB_OFFLINE=1` 离线运行；建议重新部署 Worker
+- 大文件下载：HF 模型走 `https://dl.leige.online`（curl 断点续传），PyPI 大 wheel 走镜像 `?__host=files.pythonhosted.org`，小包走 `--index-url https://mirrors.aliyun.com/pypi/simple/`
+- ffmpeg 已装（`D:/Download/ffmpeg-7.1-full_build/bin`）；本机 `python` 是商店占位符，一律走 uv
 
 ## 环境
 
-- Windows 11 + uv（CPython 3.12），`pedalboard` / `pyloudnorm` / `numpy` / `soundfile` 经 `uv run --with` 引入
-- ffmpeg 用于解码 m4a 与回编码 AAC 256k（本机已装，`PATH` 可用）
+- Windows 11，uv 管理 Python（分析/处理脚本 CPython 3.12/3.13，seed-vc 用 3.10 venv）
+- 依赖：numpy / scipy / soundfile / pyworld / pedalboard / pyloudnorm / librosa（仅 seed-vc）/ torch 2.7.1+cpu（seed-vc）
+- 无 NVIDIA GPU，歌声转换为 CPU 推理（RTF ≈ 50）

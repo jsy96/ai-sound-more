@@ -1,2 +1,14 @@
 *.wav
+!accomp/*_accompaniment.wav
+!assets/opencpop_ref*.wav
+!final/accompaniment_only.wav
 __pycache__/
+models/
+wheels/
+.venv-seedvc/
+seed-vc/
+vc_out/
+assets/*.parquet
+models--*/
+.locks/
+CACHEDIR.TAG
