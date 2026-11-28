@@ -37,6 +37,7 @@
   .btn:hover{border-color:var(--ac); color:#fff;}
   .btn.primary{background:linear-gradient(135deg,var(--ac),#5a8bff); border:none; font-weight:600;}
   .btn.primary:hover{filter:brightness(1.1);}
+  .btn.xs{padding:3px 9px; font-size:.72rem; border-radius:7px;}
   #recBtn{border-color:var(--warn);}
   #recBtn.on{background:linear-gradient(135deg,#ff6c8a,#a3153d); border-color:#ffd7e1; animation:pulse 1.2s infinite;}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,108,138,.5);} 100%{box-shadow:0 0 0 12px rgba(255,108,138,0);}}
@@ -85,7 +86,10 @@
   /* ---------- 底部：波形 + 控制 ---------- */
   .bottom{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:4px 14px 2px;}
   .wavebox .wlabel{display:flex; justify-content:space-between; font-size:.72rem; color:var(--tx2); margin-bottom:2px;}
-  canvas.wave{width:100%; height:58px; background:#0a0e1c; border-radius:9px; border:1px solid var(--line); cursor:pointer; display:block;}
+  canvas.wave{width:100%; height:58px; background:#0a0e1c; border-radius:9px; border:1px solid var(--line); cursor:pointer; display:block; touch-action:none;}
+  .wavebox{user-select:none;}
+  .abrow{display:flex; gap:6px; align-items:center; margin-top:4px; flex-wrap:wrap;}
+  .abinfo{font-size:.7rem; color:var(--tx2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .playrow{grid-column:1 / -1; display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:2px;}
   .statusbar{
     display:flex; justify-content:space-between; align-items:center; gap:10px;
@@ -164,6 +168,7 @@
   <button class="btn primary" id="btnPlayP">▶ 播放效果</button>
   <button class="btn" id="btnStop">⏹</button>
   <button class="btn primary" id="exportBtn">⬇ 导出 WAV</button>
+  <button class="btn" id="saveOriBtn">💾 原声WAV</button>
   <select id="expSr" title="导出采样率">
     <option value="orig">原采样率</option>
     <option value="44100">44100 Hz</option>
@@ -226,15 +231,27 @@
   </div>
 </div>
 
-<!-- 底部：双波形对比 -->
+<!-- 底部：双波形对比 + A-B 段选取 -->
 <div class="bottom">
   <div class="wavebox">
-    <div class="wlabel"><span>📥 原声（点击波形定位播放）</span><span id="durO">--:--</span></div>
+    <div class="wlabel"><span>📥 原声（拖选 A-B 段 · 点击播放）</span><span id="durO">--:--</span></div>
     <canvas class="wave" id="cvO"></canvas>
+    <div class="abrow">
+      <button class="btn xs" id="setAO">Ⓐ 设A</button>
+      <button class="btn xs" id="setBO">Ⓑ 设B</button>
+      <button class="btn xs" id="clrO">✕ 清除</button>
+      <span class="abinfo" id="abInfoO"></span>
+    </div>
   </div>
   <div class="wavebox">
-    <div class="wlabel"><span>✨ 变声后</span><span id="durP">--:--</span></div>
+    <div class="wlabel"><span>✨ 变声后（同样可拖选 A-B）</span><span id="durP">--:--</span></div>
     <canvas class="wave" id="cvP"></canvas>
+    <div class="abrow">
+      <button class="btn xs" id="setAP">Ⓐ 设A</button>
+      <button class="btn xs" id="setBP">Ⓑ 设B</button>
+      <button class="btn xs" id="clrP">✕ 清除</button>
+      <span class="abinfo" id="abInfoP"></span>
+    </div>
   </div>
 </div>
 
@@ -251,8 +268,9 @@
       ① 点「🎤 录音」（浏览器会请求麦克风权限），再点一次结束；也可 📁 导入或直接把音频文件拖进页面。<br>
       ② 点上方任意效果立即处理，结果出现在底部波形；「🎲 随机搞怪」每次随机一套参数，多抽几次有惊喜。<br>
       ③ 中部微调面板 22 个滑杆任意改（拖动自动重处理），调好了可「💾 存为我的预设」加入列表。<br>
-      ④ 「▶」兼播放/暂停：暂停记住进度，再点从原位置继续（按钮显示续播时间）；「⏹」播放中=暂停，已暂停=回到开头；点波形可从任意位置开始；满意后「⬇ 导出 WAV」。<br>
-      ⑤ 全程浏览器本地运算，无上传。推荐 Chrome / Edge；麦克风需要 https / localhost / 本地文件环境，否则用导入。双击 <b>start.bat</b> 一键起服务。
+      ④ A-B 段循环：在波形上**按住拖选**一段（高亮显示），或播放中点「Ⓐ 设A / Ⓑ 设B」用当前进度打点；设好后「▶ / 🔁」循环播放该段，点段内任意处从那里继续循环，点段外清除选段恢复整曲；「✕ 清除」手动取消。<br>
+      ⑤ 暂停/继续：没设 A-B 时「▶」仍是播放/暂停并记住进度；「⏹」播放中=暂停，已暂停=回到开头。「💾 原声WAV」随时把录音存成文件，「⬇ 导出 WAV」保存变声成品。<br>
+      ⑥ 全程浏览器本地运算，无上传。推荐 Chrome / Edge；麦克风需要 https / localhost / 本地文件环境，否则用导入。双击 <b>start.bat</b> 一键起服务。
     </div>
   </div>
 </div>
@@ -267,7 +285,7 @@
 /* =====================================================================
  * 唱歌变声网页 UI（单屏布局） — ai-sound-more/web  版本见 APP_VERSION
  * ===================================================================== */
-const APP_VERSION = 'v1.0.261128-5';
+const APP_VERSION = 'v1.0.261128-6';
 
 const $ = id => document.getElementById(id);
 const verTag = $('verTag'), verFoot = $('verFoot');
@@ -378,8 +396,9 @@ let rawSrc = null;      // {chs:[Float32Array], sr} 解码原始
 let srcData = null;     // {chs, sr} 掐头去尾后
 let outData = null;     // {chs, sr} 处理后
 let activeId = null, activeName = null, customDirty = false;
-let curPlay = null;     // {which, node, t0, dur}
+let curPlay = null;     // {which, node, t0, dur, ab}
 let posO = 0, posP = 0; // 各自记住的播放进度（秒），暂停后继续用
+let abO = null, abP = null; // A-B 段（秒），{a, b}，可只设一半
 let rafId = 0;
 let rendering = false, pendingRender = false, renderTimer = 0;
 
@@ -394,6 +413,7 @@ function fmtDur(s) {
   const m = Math.floor(s / 60), ss = Math.floor(s % 60);
   return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
 }
+function fmtT(s) { return fmtDur(s) + '.' + Math.floor((s % 1) * 10); } // 带十分位
 let toastT = 0;
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
@@ -436,6 +456,29 @@ function paintWave(cv, frac, accent) {
     ctx.fillText('暂无音频', W / 2, mid);
     return;
   }
+  // A-B 选段高亮（拖选中的临时区优先于已存段）
+  const sel = cv._dragF || cv._abF;
+  if (sel) {
+    if (sel.fa != null && sel.fb != null) {
+      ctx.fillStyle = 'rgba(77,214,193,.15)';
+      ctx.fillRect(sel.fa * W, 0, (sel.fb - sel.fa) * W, H);
+      ctx.fillStyle = '#4dd6c1';
+      ctx.fillRect(sel.fa * W, 0, 2, H);
+      ctx.fillRect(sel.fb * W - 2, 0, 2, H);
+      ctx.font = `${Math.max(9, Math.round(H*0.16))}px sans-serif`;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('A', Math.min(sel.fa * W + 4, W - 10), 2);
+      ctx.fillText('B', Math.max(sel.fb * W - 12, 2), 2);
+    } else {
+      const f = sel.fa != null ? sel.fa : sel.fb;
+      const tag = sel.fa != null ? 'A' : 'B';
+      ctx.fillStyle = '#4dd6c1';
+      ctx.fillRect(f * W, 0, 2, H);
+      ctx.font = `${Math.max(9, Math.round(H*0.16))}px sans-serif`;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(tag, Math.min(f * W + 4, W - 10), 2);
+    }
+  }
   const pk = cv._peaks;
   const px = Math.max(1, Math.round(W / 900));
   ctx.strokeStyle = '#39456f';
@@ -462,28 +505,42 @@ function paintAll() {
   $('durP').textContent = outData ? fmtDur(outData.chs[0].length / outData.sr) : '--:--';
 }
 
-/* ---------------- 播放（记住进度：暂停后继续） ---------------- */
+/* ---------------- 播放（A-B 段循环 + 记住进度） ---------------- */
+function abOf(which) { return which === 'orig' ? abO : abP; }
+function abLoop(ab) { return ab && ab.a != null && ab.b != null && (ab.b - ab.a) > 0.1 ? ab : null; }
+function curPos(which) { // 该路当前（或记住的）进度，秒
+  if (curPlay && curPlay.which === which && AC) {
+    const el = AC.currentTime - curPlay.t0;
+    if (curPlay.ab) {
+      const L = curPlay.ab.b - curPlay.ab.a;
+      return curPlay.ab.a + Math.max(0, (el - curPlay.ab.a) % L);
+    }
+    return Math.max(0, Math.min(curPlay.dur, el));
+  }
+  return which === 'orig' ? posO : posP;
+}
 function killPlay() {  // 停掉当前播放节点（不记进度，供数据更新时用）
   if (curPlay) { try { curPlay.node.onended = null; curPlay.node.stop(); } catch (e) {} curPlay = null; }
   if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
 }
 function pausePlay() { // 暂停：记住当前进度，波形停在原位
   if (!curPlay) return;
-  const t = AC ? Math.max(0, Math.min(curPlay.dur, AC.currentTime - curPlay.t0)) : 0;
+  const t = curPos(curPlay.which);
   if (curPlay.which === 'orig') posO = t; else posP = t;
   killPlay();
   updatePlayBtns();
   paintAll();
 }
-function togglePlay(which) { // ▶ 键两用：正在播→暂停；否则从记住的位置继续
+function togglePlay(which) { // ▶ 键两用：正在播→暂停；否则按 A-B 段或记住的位置播
   if (curPlay && curPlay.which === which) { pausePlay(); return; }
   play(which);
 }
 function updatePlayBtns() {
   const o = !!(curPlay && curPlay.which === 'orig');
   const p = !!(curPlay && curPlay.which === 'proc');
-  $('btnPlayO').innerHTML = o ? '⏸ 暂停' : (posO > 0.05 ? '▶ 继续 ' + fmtDur(posO) : '▶ 原声');
-  $('btnPlayP').innerHTML = p ? '⏸ 暂停' : (posP > 0.05 ? '▶ 继续 ' + fmtDur(posP) : '▶ 播放效果');
+  const loopO = abLoop(abO), loopP = abLoop(abP);
+  $('btnPlayO').innerHTML = o ? '⏸ 暂停' : (loopO ? '🔁 A-B循环' : (posO > 0.05 ? '▶ 继续 ' + fmtDur(posO) : '▶ 原声'));
+  $('btnPlayP').innerHTML = p ? '⏸ 暂停' : (loopP ? '🔁 A-B循环' : (posP > 0.05 ? '▶ 继续 ' + fmtDur(posP) : '▶ 播放效果'));
 }
 function play(which, offset) {
   const d = which === 'orig' ? srcData : outData;
@@ -494,12 +551,17 @@ function play(which, offset) {
   for (let c = 0; c < d.chs.length; c++) buf.copyToChannel(d.chs[c], c);
   const node = ctx.createBufferSource();
   node.buffer = buf; node.connect(ctx.destination);
-  const start = offset != null ? offset : (which === 'orig' ? posO : posP);
-  const off = Math.max(0, Math.min(start, buf.duration - 0.01));
-  curPlay = { which, node, t0: ctx.currentTime - off, dur: buf.duration };
-  node.onended = () => {  // 自然播完：进度归零，下次从头开始
+  const dur = buf.duration;
+  const ab = abLoop(abOf(which));
+  let start;
+  if (ab) start = offset != null ? Math.max(ab.a, Math.min(offset, ab.b - 0.01)) : ab.a; // A-B 循环：从 A（或区间内点击处）起播
+  else start = offset != null ? offset : (which === 'orig' ? posO : posP);
+  const off = Math.max(0, Math.min(start, dur - 0.01));
+  if (ab) { node.loop = true; node.loopStart = ab.a; node.loopEnd = ab.b; }  // 原生无缝循环
+  curPlay = { which, node, t0: ctx.currentTime - off, dur, ab: ab ? { a: ab.a, b: ab.b } : null };
+  node.onended = () => {  // 自然播完（非循环）：进度归零，下次从头开始
     if (curPlay && curPlay.node === node) {
-      if (which === 'orig') posO = 0; else posP = 0;
+      if (!curPlay.ab) { if (which === 'orig') posO = 0; else posP = 0; }
       killPlay();
       updatePlayBtns();
       paintAll();
@@ -511,23 +573,105 @@ function play(which, offset) {
 }
 function rafLoop() {
   if (!curPlay || !AC) { rafId = 0; return; }
-  const t = AC.currentTime - curPlay.t0;
-  const frac = Math.max(0, Math.min(1, t / curPlay.dur));
+  const frac = Math.max(0, Math.min(1, curPos(curPlay.which) / curPlay.dur));
   if (curPlay.which === 'orig') { paintWave(cvO, frac, '#9aa6d5'); paintWave(cvP, 0); }
   else { paintWave(cvP, frac); paintWave(cvO, 0); }
   rafId = requestAnimationFrame(rafLoop);
 }
-function canvasSeek(cv, which) {
-  return ev => {
+
+/* ---------------- A-B 段选取 ---------------- */
+function refreshAbF() { // 把秒换算成波形分数存到画布上
+  const setF = (cv, data, ab) => {
+    if (data && ab && (ab.a != null || ab.b != null)) {
+      const dur = data.chs[0].length / data.sr;
+      cv._abF = { fa: ab.a != null ? ab.a / dur : null, fb: ab.b != null ? ab.b / dur : null };
+    } else cv._abF = null;
+  };
+  setF(cvO, srcData, abO);
+  setF(cvP, outData, abP);
+}
+function abText(ab) {
+  if (!ab || (ab.a == null && ab.b == null)) return '未选段：拖选波形，或播放中点 Ⓐ/Ⓑ';
+  if (ab.a != null && ab.b != null) return `A ${fmtT(ab.a)} – B ${fmtT(ab.b)} · ▶ 循环此段`;
+  if (ab.a != null) return `A ${fmtT(ab.a)} 已设 · 再设 B`;
+  return `B ${fmtT(ab.b)} 已设 · 再设 A`;
+}
+function updateAbUI() {
+  $('abInfoO').textContent = abText(abO);
+  $('abInfoP').textContent = abText(abP);
+}
+function applyAb(which, ab, opts) {
+  if (which === 'orig') abO = ab; else abP = ab;
+  refreshAbF(); updateAbUI(); updatePlayBtns(); paintAll();
+  // 段完整且该路正在播 → 按新段重启循环
+  if (opts && opts.restart && abLoop(ab) && curPlay && curPlay.which === which) {
+    const pos = curPos(which);
+    killPlay();
+    play(which, pos);
+  }
+}
+function markPoint(which, key) { // Ⓐ/Ⓑ 打点：取该路当前进度
+  const d = which === 'orig' ? srcData : outData;
+  if (!d) { toast('这块还没有音频'); return; }
+  const dur = d.chs[0].length / d.sr;
+  const pos = Math.max(0, Math.min(curPos(which), dur - 0.05));
+  const ab = Object.assign({}, abOf(which) || {});
+  if (key === 'a') { ab.a = pos; if (ab.b != null && ab.b <= pos) ab.b = null; }
+  else { ab.b = pos; if (ab.a != null && ab.a >= pos) ab.a = null; }
+  const complete = abLoop(ab) != null;
+  applyAb(which, ab, { restart: complete });
+  toast(complete ? `A-B 段已设：${fmtT(ab.a)} – ${fmtT(ab.b)}，▶ 循环播放`
+                 : (ab.a != null ? `A = ${fmtT(ab.a)}，再设 B` : `B = ${fmtT(ab.b)}，再设 A`));
+}
+function wavePointer(cv, which) { // 拖选 = 设 A-B；单击 = 定位播放
+  let pd = null;
+  const fracOf = e => {
+    const r = cv.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  };
+  cv.addEventListener('pointerdown', e => {
     const d = which === 'orig' ? srcData : outData;
     if (!d) { toast('这块还没有音频'); return; }
-    const r = cv.getBoundingClientRect();
-    const frac = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
-    play(which, frac * d.chs[0].length / d.sr);
-  };
+    pd = { x0: e.clientX, f0: fracOf(e), moved: false };
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    cv._dragF = null;
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!pd) return;
+    if (Math.abs(e.clientX - pd.x0) > 6) pd.moved = true;
+    if (pd.moved) {
+      const f = fracOf(e);
+      cv._dragF = { fa: Math.min(pd.f0, f), fb: Math.max(pd.f0, f) };
+      paintAll();
+    }
+  });
+  cv.addEventListener('pointerup', e => {
+    if (!pd) return;
+    const d = which === 'orig' ? srcData : outData;
+    const dur = d ? d.chs[0].length / d.sr : 0;
+    if (pd.moved && cv._dragF && (cv._dragF.fb - cv._dragF.fa) * dur > 0.15) {
+      applyAb(which, { a: cv._dragF.fa * dur, b: cv._dragF.fb * dur }, { restart: true });
+      toast(`A-B 段已选：${fmtT(cv._dragF.fa * dur)} – ${fmtT(cv._dragF.fb * dur)}`);
+    } else if (d) {
+      // 单击：段内→从点击处继续循环；段外→清除选段并从点击处播放
+      const f = fracOf(e);
+      const ab = abLoop(abOf(which));
+      if (ab && f >= ab.a / dur && f <= ab.b / dur) play(which, f * dur);
+      else { applyAb(which, null); play(which, f * dur); }
+    }
+    cv._dragF = null; pd = null;
+    paintAll();
+  });
+  cv.addEventListener('pointercancel', () => { pd = null; cv._dragF = null; paintAll(); });
 }
-cvO.addEventListener('click', canvasSeek(cvO, 'orig'));
-cvP.addEventListener('click', canvasSeek(cvP, 'proc'));
+wavePointer(cvO, 'orig');
+wavePointer(cvP, 'proc');
+$('setAO').addEventListener('click', () => markPoint('orig', 'a'));
+$('setBO').addEventListener('click', () => markPoint('orig', 'b'));
+$('setAP').addEventListener('click', () => markPoint('proc', 'a'));
+$('setBP').addEventListener('click', () => markPoint('proc', 'b'));
+$('clrO').addEventListener('click', () => { if (curPlay && curPlay.which === 'orig') pausePlay(); applyAb('orig', null); toast('已清除原声 A-B 段'); });
+$('clrP').addEventListener('click', () => { if (curPlay && curPlay.which === 'proc') pausePlay(); applyAb('proc', null); toast('已清除效果 A-B 段'); });
 
 /* ---------------- 录音 ---------------- */
 let rec = null, recStream = null, recTimerI = 0, recMeterRAF = 0, recT0 = 0;
@@ -638,7 +782,8 @@ function applyTrim() {
   }
   srcData = { chs: rawSrc.chs.map(c => c.slice(s0, s1)), sr };
   outData = null;
-  killPlay(); posO = 0; posP = 0; updatePlayBtns();  // 音源变了，进度重置
+  killPlay(); posO = 0; posP = 0; abO = null; abP = null;  // 音源变了，进度/A-B 重置
+  updatePlayBtns(); refreshAbF(); updateAbUI();
   updatePeaks(cvO, srcData); updatePeaks(cvP, null);
   paintAll();
   if (activeId) scheduleRender();
@@ -777,7 +922,8 @@ async function render() {
     const chs = VDSP.processPipeline(srcData.chs, srcData.sr, P);
     outData = { chs, sr: srcData.sr };
     if (curPlay && curPlay.which === 'proc') killPlay();
-    posP = 0;  // 新效果从头播
+    posP = 0; abP = null;  // 新效果从头播，旧 A-B 段作废
+    refreshAbF(); updateAbUI();
     const ms = performance.now() - t0;
     hideOverlay();
     updatePeaks(cvP, outData); paintAll(); updatePlayBtns();
@@ -824,23 +970,37 @@ function encodeWav(chs, sr) {
   }
   return new Blob([ab], { type: 'audio/wav' });
 }
-$('exportBtn').addEventListener('click', () => {
-  if (!outData) { toast('先点一个效果，处理完才能导出'); return; }
-  let chs = outData.chs, sr = outData.sr;
+function downloadBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+}
+function stampNow() {
+  const d = new Date(), pd = x => String(x).padStart(2, '0');
+  return `${d.getFullYear()}${pd(d.getMonth() + 1)}${pd(d.getDate())}_${pd(d.getHours())}${pd(d.getMinutes())}${pd(d.getSeconds())}`;
+}
+function toWavData(data) { // 按导出采样率选项转换
+  let chs = data.chs, sr = data.sr;
   const v = $('expSr').value;
   if (v !== 'orig') {
     const t = +v;
     if (t !== sr) { chs = chs.map(c => VDSP.resampleCubic(c, sr / t)); sr = t; }
   }
-  const blob = encodeWav(chs, sr);
-  const d = new Date(), pd = x => String(x).padStart(2, '0');
-  const ts = `${d.getFullYear()}${pd(d.getMonth() + 1)}${pd(d.getDate())}_${pd(d.getHours())}${pd(d.getMinutes())}${pd(d.getSeconds())}`;
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `变声-${activeName || '效果'}-${ts}.wav`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+  return { blob: encodeWav(chs, sr), sr };
+}
+$('exportBtn').addEventListener('click', () => {
+  if (!outData) { toast('先点一个效果，处理完才能导出'); return; }
+  const { blob } = toWavData(outData);
+  downloadBlob(blob, `变声-${activeName || '效果'}-${stampNow()}.wav`);
   toast('已导出 WAV（' + (blob.size / 1048576).toFixed(1) + ' MB）');
+});
+$('saveOriBtn').addEventListener('click', () => {
+  if (!srcData) { toast('还没有原声，先录音或导入'); return; }
+  const { blob } = toWavData(srcData);
+  downloadBlob(blob, `原声-${stampNow()}.wav`);
+  toast('原声已保存为 WAV（' + (blob.size / 1048576).toFixed(1) + ' MB）');
 });
 
 /* ---------------- 自定义预设（追加到同一列表尾部） ---------------- */
@@ -916,13 +1076,13 @@ function init() {
   renderCustomChips();
   sizeCanvas(cvO); sizeCanvas(cvP);
   updatePeaks(cvO, null); updatePeaks(cvP, null);
-  paintAll(); updatePlayBtns();
+  paintAll(); updatePlayBtns(); refreshAbF(); updateAbUI();
   window.addEventListener('resize', () => {
     sizeCanvas(cvO); sizeCanvas(cvP);
     updatePeaks(cvO, srcData); updatePeaks(cvP, outData);
     paintAll();
   });
-  setTimeout(() => toast('① 录音或拖入音频 → ② 点效果 → ③ 导出 WAV'), 700);
+  setTimeout(() => toast('① 录音或拖入音频 → ② 点效果（波形可拖选 A-B 循环） → ③ 导出'), 700);
 }
 init();
 </script>
