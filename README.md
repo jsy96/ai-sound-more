@@ -4,6 +4,10 @@
 
 ## 更新记录
 
+- **2026-11-28（第三批补 8：`web/deploy.bat` 一键部署，真跑验证通过）**
+  - 双击 `web/deploy.bat`：同步最新 index.html/dsp.js 到 `deploy/public/` → 带 token 跑 wrangler deploy → 成功/失败英文提示；token 与 wrangler 路径写在脚本顶部可改
+  - 真机全流程验证：同步 → 部署成功（Cloudflare 返回 Version ID）→ 线上 HTTP 200
+  - 修复两处 bat 坑：if 块内 echo 文本含右括号会提前闭合代码块；wrangler 入口实为 `bin/wrangler.js`（node 调用会自动补 .js，cmd if exist 不会）
 - **2026-11-28（第三批补 7：部署到 bs.leige.online，网页 v1.0.261128-8）**
   - 新增 `web/deploy/`：Cloudflare Workers assets-only 静态部署（`wrangler.jsonc` + `public/`），自定义域 `bs.leige.online`（同账号 leige.online zone 自动建 DNS+证书）
   - 部署方法：先把 `web/index.html`、`web/dsp.js` 拷进 `web/deploy/public/`，再带 `CLOUDFLARE_API_TOKEN` 用 wrangler deploy（token 沿用 ai-mirror 项目的 `.cf-token`）
@@ -90,6 +94,8 @@ ai-sound-more/
 │   ├── index.html           # 单屏布局界面 + 33 个预设（v1.0.261128-7）
 │   ├── dsp.js               # 纯 JS DSP 核心（Node 可单测）
 │   ├── start.bat            # 一键启动：起服务 + 自动开浏览器
+│   ├── deploy.bat           # 一键部署到 bs.leige.online（同步+wrangler deploy）
+│   ├── deploy/              # Cloudflare Workers 部署配置（wrangler.jsonc + public/）
 │   └── test_dsp.cjs         # DSP 冒烟测试（node test_dsp.cjs）
 ├── final/                   # 5 个最终成品（上表）
 ├── accomp/                  # 中间成品（增强人声、混音、伴奏）

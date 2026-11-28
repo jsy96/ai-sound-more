@@ -1,9 +1,5 @@
 // Cloudflare Workers static deployment for bs.leige.online（唱歌变声网页）
-// 部署前先同步页面文件到 public/（web 根下的 index.html 与 dsp.js）：
-//   cp ../index.html ../dsp.js public/
-// 部署（API Token 方式，不用浏览器 OAuth）：
-//   cd web/deploy && CLOUDFLARE_API_TOKEN=$(cat /d/cc/codex/ai-mirror/.cf-token) \
-//     node /d/cc/codex/ai-mirror/node_modules/wrangler/bin/wrangler deploy
+// 一键部署：双击 web/deploy.bat（自动同步 public/ 并带 token 跑 wrangler）
 // custom_domain 路由会在 leige.online zone 里自动创建 bs 子域 DNS 记录与证书。
 {
   "$schema": "node_modules/wrangler/config-schema.json",
