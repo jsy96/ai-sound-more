@@ -10,189 +10,194 @@
   :root{
     --bg:#0d1120; --bg2:#131a2e; --card:#1a2340; --card2:#212c50;
     --tx:#e8ecff; --tx2:#9aa6d5; --line:#2c3a66;
-    --ac:#7c6cff; --ac2:#4dd6c1; --warn:#ff6c8a; --ok:#5dd6a2;
+    --ac:#7c6cff; --ac2:#4dd6c1; --warn:#ff6c8a; --ok:#5dd6a2; --or:#ffb454;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html,body{margin:0; padding:0;}
+  html,body{height:100%; margin:0; overflow:hidden;}
   body{
     background:radial-gradient(1200px 600px at 80% -10%, #23204a 0%, var(--bg) 55%) fixed;
     color:var(--tx); font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
-    min-height:100vh;
+    display:flex; flex-direction:column;
   }
-  main{max-width:1060px; margin:0 auto; padding:14px 14px 90px;}
-  header{
-    max-width:1060px; margin:0 auto; padding:18px 14px 6px;
-    display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
-  }
-  header h1{font-size:1.45rem; margin:0; letter-spacing:.5px;}
-  header .sub{color:var(--tx2); font-size:.86rem;}
-  .ver{font-size:.72rem; color:var(--tx2); border:1px solid var(--line); padding:2px 8px; border-radius:99px; white-space:nowrap;}
-  section.card{
-    background:linear-gradient(180deg, var(--card) 0%, var(--bg2) 100%);
-    border:1px solid var(--line); border-radius:16px; padding:16px; margin:14px 0;
-    box-shadow:0 6px 24px rgba(0,0,0,.25);
-  }
-  h2.sec{font-size:1.02rem; margin:0 0 12px; display:flex; align-items:center; gap:8px;}
-  h2.sec .no{
-    background:var(--ac); color:#fff; width:22px; height:22px; border-radius:50%;
-    display:inline-flex; align-items:center; justify-content:center; font-size:.8rem;
-  }
-  .hint{color:var(--tx2); font-size:.82rem; margin:4px 0 10px;}
 
-  /* 录音区 */
-  .srcrow{display:flex; gap:16px; flex-wrap:wrap; align-items:center;}
-  .recwrap{display:flex; flex-direction:column; align-items:center; gap:8px;}
-  #recBtn{
-    width:86px; height:86px; border-radius:50%; border:3px solid var(--warn);
-    background:radial-gradient(circle at 35% 30%, #3a2535, #1a1020); color:var(--tx);
-    font-size:.95rem; cursor:pointer; transition:all .15s; user-select:none;
+  /* ---------- 顶部工具栏 ---------- */
+  .topbar{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    padding:8px 14px; border-bottom:1px solid var(--line); background:rgba(13,17,32,.6);
   }
-  #recBtn:hover{transform:scale(1.05);}
-  #recBtn.on{background:radial-gradient(circle at 35% 30%, #ff6c8a, #a3153d); border-color:#ffd7e1; animation:pulse 1.2s infinite;}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,108,138,.5);} 100%{box-shadow:0 0 0 18px rgba(255,108,138,0);}}
-  #recTimer{font-variant-numeric:tabular-nums; font-size:.95rem;}
-  #levelCv{width:100%; height:54px; background:#0a0e1c; border-radius:10px; border:1px solid var(--line); flex:1; min-width:220px;}
-  .filebtns{display:flex; gap:10px; flex-wrap:wrap;}
+  .brand{font-weight:700; font-size:1.02rem; white-space:nowrap;}
+  .ver{font-size:.68rem; color:var(--tx2); border:1px solid var(--line); padding:1px 7px; border-radius:99px; white-space:nowrap;}
+  #statusEl{flex:1; min-width:80px; text-align:right; font-size:.76rem; color:var(--tx2);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .btn{
     background:var(--card2); color:var(--tx); border:1px solid var(--line);
-    border-radius:10px; padding:9px 16px; font-size:.9rem; cursor:pointer; transition:all .12s;
+    border-radius:9px; padding:6px 12px; font-size:.84rem; cursor:pointer; transition:all .12s;
+    white-space:nowrap;
   }
   .btn:hover{border-color:var(--ac); color:#fff;}
   .btn.primary{background:linear-gradient(135deg,var(--ac),#5a8bff); border:none; font-weight:600;}
-  .btn.ghost{background:transparent;}
-  .btn.big{padding:12px 22px; font-size:1rem;}
-  .btn:disabled{opacity:.4; cursor:not-allowed;}
-  label.chk{display:inline-flex; align-items:center; gap:6px; color:var(--tx2); font-size:.85rem; cursor:pointer;}
-
-  /* 预设格子 */
-  .pgroup{margin:14px 0 4px;}
-  .pgroup h3{font-size:.9rem; color:var(--ac2); margin:10px 0 8px; font-weight:600;}
-  .pgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:8px;}
-  .pbtn{
-    background:var(--card2); border:1px solid var(--line); border-radius:12px;
-    padding:9px 6px 7px; text-align:center; cursor:pointer; transition:all .12s; color:var(--tx);
-  }
-  .pbtn:hover{border-color:var(--ac); transform:translateY(-2px);}
-  .pbtn.active{border-color:var(--ac2); background:linear-gradient(160deg,#1f3d3f,#17263f); box-shadow:0 0 0 1px var(--ac2);}
-  .pbtn .em{font-size:1.5rem; display:block; line-height:1.2;}
-  .pbtn .nm{font-size:.82rem; display:block; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .pbtn .ds{font-size:.66rem; color:var(--tx2); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .pbtn .del{position:absolute;}
-  .custrow{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;}
-  .custrow input{
-    background:#0a0e1c; border:1px solid var(--line); color:var(--tx);
-    border-radius:8px; padding:8px 10px; font-size:.88rem; flex:1; min-width:120px;
-  }
-  .cchip{
-    display:inline-flex; align-items:center; gap:6px; background:var(--card2);
-    border:1px solid var(--line); border-radius:99px; padding:5px 6px 5px 12px; font-size:.82rem; cursor:pointer;
-  }
-  .cchip:hover{border-color:var(--ac);}
-  .cchip .x{color:var(--warn); font-weight:700; padding:0 6px;}
-  #custChips{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
-
-  /* 滑杆面板 */
-  details.man{margin-top:4px;}
-  details.man summary{
-    cursor:pointer; color:var(--tx2); font-size:.9rem; padding:6px 0; user-select:none; list-style:none;
-  }
-  details.man summary::before{content:"▸ ";}
-  details.man[open] summary::before{content:"▾ ";}
-  .ssec{margin:10px 0 4px; font-size:.86rem; color:var(--ac2); font-weight:600;}
-  .sgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px 18px;}
-  .srow label{display:flex; justify-content:space-between; font-size:.82rem; color:var(--tx2); margin-bottom:2px;}
-  .srow label .val{color:var(--tx); font-variant-numeric:tabular-nums;}
-  .srow input[type=range]{width:100%; accent-color:var(--ac); height:22px;}
-  .selrow{display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; align-items:center;}
+  .btn.primary:hover{filter:brightness(1.1);}
+  #recBtn{border-color:var(--warn);}
+  #recBtn.on{background:linear-gradient(135deg,#ff6c8a,#a3153d); border-color:#ffd7e1; animation:pulse 1.2s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,108,138,.5);} 100%{box-shadow:0 0 0 12px rgba(255,108,138,0);}}
+  #recTimer{font-variant-numeric:tabular-nums; font-size:.8rem; color:var(--tx2); min-width:38px;}
+  #levelCv{height:32px; width:140px; background:#0a0e1c; border-radius:8px; border:1px solid var(--line);}
+  label.chk{display:inline-flex; align-items:center; gap:5px; color:var(--tx2); font-size:.78rem; cursor:pointer; white-space:nowrap;}
   select{
     background:#0a0e1c; color:var(--tx); border:1px solid var(--line);
-    border-radius:8px; padding:6px 8px; font-size:.85rem;
+    border-radius:8px; padding:5px 6px; font-size:.8rem;
   }
 
-  /* 波形 / 播放 */
-  .wavebox{margin:10px 0;}
-  .wavebox .wlabel{display:flex; justify-content:space-between; font-size:.8rem; color:var(--tx2); margin-bottom:3px;}
-  canvas.wave{width:100%; height:74px; background:#0a0e1c; border-radius:10px; border:1px solid var(--line); cursor:pointer; display:block;}
-  .playrow{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px;}
+  /* ---------- 效果总列表（单列表，全可见，不滚动） ---------- */
+  #listWrap{flex:1; display:flex; flex-direction:column; min-height:0; padding:8px 14px 2px;}
+  .legend{font-size:.72rem; color:var(--tx2); display:flex; gap:14px; flex-wrap:wrap; margin-bottom:6px;}
+  .dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:4px; vertical-align:0;}
+  #effectList{flex:1; display:flex; flex-wrap:wrap; gap:6px; align-content:flex-start; overflow:hidden;}
+  .chip{
+    background:var(--card2); color:var(--tx); border:1px solid var(--line); border-left-width:3px;
+    border-radius:9px; padding:5px 11px; font-size:.84rem; cursor:pointer; transition:all .1s;
+    display:inline-flex; align-items:center; gap:5px; white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--ac); transform:translateY(-1px);}
+  .chip.active{border-color:var(--ac2); background:linear-gradient(160deg,#1f3d3f,#17263f); box-shadow:0 0 0 1px var(--ac2);}
+  .chip .em{font-size:1rem; line-height:1;}
+  .chip.g0{border-left-color:var(--ac);}
+  .chip.g1{border-left-color:var(--ac2);}
+  .chip.g2{border-left-color:var(--or);}
+  .chip.dice{border-style:dashed; border-left-width:1px; border-left-style:dashed; border-color:var(--or); color:#ffd9a0;}
+  .chip.cust{border-left-color:var(--ok);}
+  .chip .x{color:var(--warn); font-weight:700; margin-left:2px; padding:0 2px;}
+  .chip .x:hover{color:#ff2e57;}
 
-  footer{
-    max-width:1060px; margin:0 auto; padding:10px 14px 30px; color:var(--tx2);
-    font-size:.76rem; text-align:center;
+  /* ---------- 底部：波形 + 控制 ---------- */
+  .bottom{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:4px 14px 2px;}
+  .wavebox .wlabel{display:flex; justify-content:space-between; font-size:.72rem; color:var(--tx2); margin-bottom:2px;}
+  canvas.wave{width:100%; height:58px; background:#0a0e1c; border-radius:9px; border:1px solid var(--line); cursor:pointer; display:block;}
+  .playrow{grid-column:1 / -1; display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:2px;}
+  .statusbar{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:4px 14px 8px; font-size:.7rem; color:var(--tx2);
   }
 
-  /* 遮罩 / 提示 */
+  /* ---------- 弹层（微调 / 帮助） ---------- */
+  .pop{position:fixed; inset:0; background:rgba(8,10,22,.72); backdrop-filter:blur(3px);
+    display:none; align-items:center; justify-content:center; z-index:50;}
+  .pop.show{display:flex;}
+  .popCard{
+    background:linear-gradient(180deg,var(--card) 0%, var(--bg2) 100%);
+    border:1px solid var(--line); border-radius:14px; width:min(960px,94vw);
+    max-height:92vh; display:flex; flex-direction:column; box-shadow:0 10px 40px rgba(0,0,0,.5);
+  }
+  .popHead{display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:10px 16px; border-bottom:1px solid var(--line); font-weight:600;}
+  .popBody{padding:12px 16px; overflow:auto;}
+  .ssec{margin:8px 0 4px; font-size:.82rem; color:var(--ac2); font-weight:600;}
+  .sgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:8px 18px;}
+  .srow label{display:flex; justify-content:space-between; font-size:.78rem; color:var(--tx2); margin-bottom:1px;}
+  .srow label .val{color:var(--tx); font-variant-numeric:tabular-nums;}
+  .srow input[type=range]{width:100%; accent-color:var(--ac); height:20px;}
+  .selrow{display:flex; gap:14px; flex-wrap:wrap; margin-top:12px; align-items:center;
+    border-top:1px solid var(--line); padding-top:10px;}
+  .custrow{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;}
+  .custrow input{
+    background:#0a0e1c; border:1px solid var(--line); color:var(--tx);
+    border-radius:8px; padding:7px 10px; font-size:.84rem; flex:1; min-width:120px;
+  }
+  .helpbody{line-height:1.9; font-size:.84rem; color:var(--tx2);}
+
+  /* ---------- 遮罩 / 提示 ---------- */
   #overlay{
     position:fixed; inset:0; background:rgba(8,10,22,.72); backdrop-filter:blur(3px);
-    display:none; align-items:center; justify-content:center; z-index:50; flex-direction:column; gap:14px;
+    display:none; align-items:center; justify-content:center; z-index:60; flex-direction:column; gap:14px;
   }
   #overlay.show{display:flex;}
-  .spin{
-    width:44px; height:44px; border-radius:50%;
-    border:4px solid var(--line); border-top-color:var(--ac2);
-    animation:rot 0.9s linear infinite;
-  }
+  .spin{width:44px; height:44px; border-radius:50%;
+    border:4px solid var(--line); border-top-color:var(--ac2); animation:rot 0.9s linear infinite;}
   @keyframes rot{to{transform:rotate(360deg);}}
   #ovText{font-size:.95rem;}
   #toast{
-    position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+    position:fixed; left:50%; bottom:52px; transform:translateX(-50%) translateY(20px);
     background:#0a0e1c; border:1px solid var(--ac); color:var(--tx);
-    border-radius:10px; padding:10px 18px; font-size:.88rem; opacity:0;
-    transition:all .25s; z-index:60; pointer-events:none; max-width:88vw; text-align:center;
+    border-radius:10px; padding:9px 18px; font-size:.85rem; opacity:0;
+    transition:all .25s; z-index:70; pointer-events:none; max-width:88vw; text-align:center;
   }
   #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
-  #dropveil{
-    position:fixed; inset:0; display:none; align-items:center; justify-content:center;
-    background:rgba(124,108,255,.18); border:3px dashed var(--ac); z-index:70;
-    font-size:1.3rem; color:#fff; pointer-events:none;
-  }
+  #dropveil{position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+    background:rgba(124,108,255,.18); border:3px dashed var(--ac); z-index:80;
+    font-size:1.3rem; color:#fff; pointer-events:none;}
   #dropveil.show{display:flex;}
-  .status{color:var(--tx2); font-size:.8rem; margin-top:8px; min-height:1.1em;}
-  @media (max-width:640px){
-    header h1{font-size:1.2rem;}
-    .pgrid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));}
+
+  /* 手机放宽：允许滚动，波形改单列 */
+  @media (max-width:720px){
+    html,body{overflow:auto; height:auto; min-height:100%;}
+    .bottom{grid-template-columns:1fr;}
+    #statusEl{display:none;}
   }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>🎤 唱歌变声器</h1>
-  <span class="sub">录音 → 搞怪变声 / 配音 / 电音 → 试听对比 → 导出 WAV</span>
+<!-- 顶部工具栏：录音 / 导入 / 微调 / 播放 / 导出，全部一眼可见 -->
+<div class="topbar">
+  <span class="brand">🎤 唱歌变声器</span>
   <span class="ver" id="verTag"></span>
-</header>
+  <button class="btn" id="recBtn">🎤 录音</button>
+  <span id="recTimer">00:00</span>
+  <canvas id="levelCv"></canvas>
+  <button class="btn" id="fileBtn">📁 导入</button>
+  <input type="file" id="fileInput" accept="audio/*" hidden>
+  <label class="chk"><input type="checkbox" id="trimChk" checked> 掐头去尾</label>
+  <button class="btn" id="tuneBtn">🎛 微调</button>
+  <button class="btn" id="btnPlayO">▶ 原声</button>
+  <button class="btn primary" id="btnPlayP">▶ 播放效果</button>
+  <button class="btn" id="btnStop">⏹</button>
+  <button class="btn primary" id="exportBtn">⬇ 导出 WAV</button>
+  <select id="expSr" title="导出采样率">
+    <option value="orig">原采样率</option>
+    <option value="44100">44100 Hz</option>
+    <option value="48000">48000 Hz</option>
+  </select>
+  <button class="btn" id="helpBtn" title="使用帮助">❓</button>
+  <span id="statusEl"></span>
+</div>
 
-<main>
+<!-- 全部效果：一个列表，无滚动条 -->
+<div id="listWrap">
+  <div class="legend">
+    <span><span class="dot" style="background:var(--or)"></span>随机 / 我的</span>
+    <span><span class="dot" style="background:var(--ac)"></span>搞怪变声</span>
+    <span><span class="dot" style="background:var(--ac2)"></span>配音道具</span>
+    <span><span class="dot" style="background:var(--or)"></span>音乐玩法</span>
+    <span style="margin-left:auto;">点任意效果立即处理 · 结果显示在下方波形</span>
+  </div>
+  <div id="effectList"></div>
+</div>
 
-  <!-- ① 音源 -->
-  <section class="card">
-    <h2 class="sec"><span class="no">1</span> 录一段歌，或拖入 / 选择音频文件</h2>
-    <div class="srcrow">
-      <div class="recwrap">
-        <button id="recBtn">🎤<br>点击录音</button>
-        <span id="recTimer">00:00</span>
-      </div>
-      <canvas id="levelCv"></canvas>
-      <div class="filebtns" style="flex-direction:column; gap:8px;">
-        <button class="btn" id="fileBtn">📁 选择音频文件</button>
-        <input type="file" id="fileInput" accept="audio/*" hidden>
-        <label class="chk"><input type="checkbox" id="trimChk" checked> 自动掐头去尾静音</label>
-      </div>
+<!-- 底部：双波形对比 -->
+<div class="bottom">
+  <div class="wavebox">
+    <div class="wlabel"><span>📥 原声（点击波形定位播放）</span><span id="durO">--:--</span></div>
+    <canvas class="wave" id="cvO"></canvas>
+  </div>
+  <div class="wavebox">
+    <div class="wlabel"><span>✨ 变声后</span><span id="durP">--:--</span></div>
+    <canvas class="wave" id="cvP"></canvas>
+  </div>
+</div>
+
+<div class="statusbar">
+  <span>ai-sound-more · 本地处理，不上传任何数据 · <span id="verFoot"></span></span>
+  <span>也可直接把音频文件拖进本页面</span>
+</div>
+
+<!-- 🎛 微调弹层 -->
+<div class="pop" id="tunePop">
+  <div class="popCard">
+    <div class="popHead">
+      <span>🎛 手动微调实验室（预设点完可再任意调，拖动自动重新处理）</span>
+      <button class="btn" id="closeTune">✕ 关闭</button>
     </div>
-    <div class="hint">浏览器本地处理，录音和音频都不会上传。支持 mp3 / m4a / wav / ogg / flac / webm。</div>
-  </section>
-
-  <!-- ② 效果 -->
-  <section class="card">
-    <h2 class="sec"><span class="no">2</span> 挑一个效果（30+ 种，点完自动处理）</h2>
-    <div id="presetArea"></div>
-    <div class="custrow">
-      <input type="text" id="custName" placeholder="给当前参数起个名…" maxlength="12">
-      <button class="btn" id="saveCustBtn">💾 存为我的预设</button>
-    </div>
-    <div id="custChips"></div>
-
-    <details class="man" id="manDetails">
-      <summary>🎛 手动微调实验室（预设点选后可再任意调）</summary>
+    <div class="popBody">
       <div id="sliderArea"></div>
       <div class="selrow">
         <label class="chk">电音调性
@@ -219,53 +224,29 @@
         <label class="chk"><input type="checkbox" id="reverseChk"> 🔄 倒放</label>
         <label class="chk"><input type="checkbox" id="crackleChk"> 唱片爆点</label>
         <label class="chk"><input type="checkbox" id="normChk" checked> 峰值归一化</label>
+        <label class="chk"><input type="checkbox" id="autoChk" checked> 处理完自动试听</label>
       </div>
-    </details>
-  </section>
+      <div class="custrow">
+        <input type="text" id="custName" placeholder="给当前参数起个名，存进下方效果列表…" maxlength="12">
+        <button class="btn" id="saveCustBtn">💾 存为我的预设</button>
+      </div>
+    </div>
+  </div>
+</div>
 
-  <!-- ③ 试听 / 导出 -->
-  <section class="card">
-    <h2 class="sec"><span class="no">3</span> 试听对比 & 导出</h2>
-    <div class="wavebox">
-      <div class="wlabel"><span>📥 原声（点击波形可定位播放）</span><span id="durO">--:--</span></div>
-      <canvas class="wave" id="cvO"></canvas>
+<!-- ❓ 帮助弹层 -->
+<div class="pop" id="helpPop">
+  <div class="popCard" style="width:min(640px,94vw);">
+    <div class="popHead"><span>❓ 使用帮助</span><button class="btn" id="closeHelp">✕ 关闭</button></div>
+    <div class="popBody helpbody">
+      ① 点「🎤 录音」（浏览器会请求麦克风权限），再点一次结束；也可 📁 导入或直接把音频文件拖进页面。<br>
+      ② 点上方任意效果立即处理，结果出现在底部波形；「🎲 随机搞怪」每次随机一套参数，多抽几次有惊喜。<br>
+      ③ 「🎛 微调」里 22 个滑杆任意改（拖动自动重处理），调好了可「💾 存为我的预设」加入列表。<br>
+      ④ 点两块波形可从任意位置试听；「▶ 原声 / ▶ 播放效果」对比；满意后「⬇ 导出 WAV」。<br>
+      ⑤ 全程浏览器本地运算，无上传。推荐 Chrome / Edge；麦克风需要 https / localhost / 本地文件环境，否则用导入。双击 <b>start.bat</b> 一键起服务。
     </div>
-    <div class="wavebox">
-      <div class="wlabel"><span>✨ 变声后</span><span id="durP">--:--</span></div>
-      <canvas class="wave" id="cvP"></canvas>
-    </div>
-    <div class="playrow">
-      <button class="btn" id="btnPlayO">▶ 播放原声</button>
-      <button class="btn primary big" id="btnPlayP">▶ 播放效果</button>
-      <button class="btn" id="btnStop">⏹ 停止</button>
-      <label class="chk" style="margin-left:6px;"><input type="checkbox" id="autoChk" checked> 处理完自动试听</label>
-    </div>
-    <div class="playrow">
-      <button class="btn primary" id="exportBtn">⬇ 导出 WAV</button>
-      <select id="expSr">
-        <option value="orig">采样率：跟原声</option>
-        <option value="44100">44100 Hz</option>
-        <option value="48000">48000 Hz</option>
-      </select>
-      <span class="hint" style="margin:0;">16-bit PCM，导出文件名自动带效果名和时间戳</span>
-    </div>
-    <div class="status" id="statusEl"></div>
-  </section>
-
-  <details class="card" style="padding:12px 16px;">
-    <summary style="cursor:pointer;color:var(--tx2);font-size:.88rem;">❓ 使用帮助 / 兼容性说明</summary>
-    <div class="hint" style="margin-top:10px; line-height:1.9;">
-      ① 点大圆钮开始录音（浏览器会请求麦克风权限），再点一次结束；也可以直接把音频文件拖进本页面。<br>
-      ② 点任意效果卡片即自动处理并在下方显示波形；不满意可展开「手动微调实验室」任意改参数（拖动滑杆会自动重新处理）。<br>
-      ③ 点两块波形图可从任意位置试听；满意后「导出 WAV」下载成品。<br>
-      ④ 全程浏览器本地运算，无上传。推荐 Chrome / Edge；Safari 16+ 也基本可用。若麦克风不可用（如 http 非 localhost 环境），可改用文件导入。<br>
-      ⑤ 「🎲 随机搞怪」每次随机组合一套参数，多抽几次可能有惊喜；「💾 存为我的预设」保存在本浏览器里。
-    </div>
-  </details>
-
-</main>
-
-<footer>ai-sound-more · 唱歌变声网页 · <span id="verFoot"></span> · 本地处理，不上传任何数据</footer>
+  </div>
+</div>
 
 <div id="overlay"><div class="spin"></div><div id="ovText">处理中…</div></div>
 <div id="toast"></div>
@@ -275,9 +256,9 @@
 <script>
 'use strict';
 /* =====================================================================
- * 唱歌变声网页 UI — ai-sound-more/web  版本见 APP_VERSION
+ * 唱歌变声网页 UI（单屏布局） — ai-sound-more/web  版本见 APP_VERSION
  * ===================================================================== */
-const APP_VERSION = 'v1.0.261128-2';
+const APP_VERSION = 'v1.0.261128-3';
 
 const $ = id => document.getElementById(id);
 const verTag = $('verTag'), verFoot = $('verFoot');
@@ -443,7 +424,6 @@ function computePeaks(ch, W) {
 function updatePeaks(cv, data) {
   if (!data) { cv._peaks = null; return; }
   sizeCanvas(cv);
-  // 双声道取第 1 声道即可
   cv._peaks = computePeaks(data.chs[0], cv.width);
 }
 function paintWave(cv, frac, accent) {
@@ -451,7 +431,7 @@ function paintWave(cv, frac, accent) {
   const W = cv.width, H = cv.height, mid = H / 2;
   ctx.clearRect(0, 0, W, H);
   if (!cv._peaks) {
-    ctx.fillStyle = '#3a4670'; ctx.font = `${Math.round(H*0.22)}px sans-serif`;
+    ctx.fillStyle = '#3a4670'; ctx.font = `${Math.round(H*0.24)}px sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('暂无音频', W / 2, mid);
     return;
@@ -523,7 +503,7 @@ cvP.addEventListener('click', canvasSeek(cvP, 'proc'));
 let rec = null, recStream = null, recTimerI = 0, recMeterRAF = 0, recT0 = 0;
 async function startRec() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    toast('此环境不支持录音（需要 https / localhost / 本地文件），请改用文件导入'); return;
+    toast('此环境不支持录音（需要 https / localhost / 本地文件），请改用导入'); return;
   }
   try {
     recStream = await navigator.mediaDevices.getUserMedia({
@@ -546,7 +526,6 @@ async function startRec() {
     await decodeBlob(blob, '录音');
   };
   rec.start(250);
-  // 电平表
   const ctx = ac();
   const msr = ctx.createMediaStreamSource(recStream);
   const ana = ctx.createAnalyser(); ana.fftSize = 2048;
@@ -582,7 +561,7 @@ function stopRec() { if (rec && rec.state !== 'inactive') rec.stop(); }
 function setRecUI(on) {
   const b = $('recBtn');
   b.classList.toggle('on', on);
-  b.innerHTML = on ? '⏹<br>停止录音' : '🎤<br>点击录音';
+  b.innerHTML = on ? '⏹ 停止' : '🎤 录音';
   if (!on) { $('recTimer').textContent = '00:00'; }
 }
 $('recBtn').addEventListener('click', () => { (rec && rec.state === 'recording') ? stopRec() : startRec(); });
@@ -652,35 +631,36 @@ window.addEventListener('drop', e => {
   if (f) decodeBlob(f, '文件');
 });
 
-/* ---------------- 预设渲染 ---------------- */
-function renderPresetArea() {
-  const area = $('presetArea');
-  area.innerHTML = '';
-  for (const g of PRESETS) {
-    const div = document.createElement('div');
-    div.className = 'pgroup';
-    const h = document.createElement('h3');
-    h.textContent = g.group;
-    div.appendChild(h);
-    const grid = document.createElement('div');
-    grid.className = 'pgrid';
-    for (const it of g.items) {
-      const b = document.createElement('button');
-      b.className = 'pbtn'; b.dataset.pid = it.id;
-      b.innerHTML = `<span class="em">${it.emoji}</span><span class="nm">${it.name}</span><span class="ds">${it.desc || ''}</span>`;
-      b.title = it.desc || it.name;
-      b.addEventListener('click', () => {
-        if (it.special === 'dice') { dice(); return; }
-        setPreset(it);
-      });
-      grid.appendChild(b);
-    }
-    div.appendChild(grid);
-    area.appendChild(div);
+/* ---------------- 效果总列表（一个列表） ---------------- */
+const GROUPCLS = ['g0', 'g1', 'g2'];
+function chipEl(it, gcls) {
+  const b = document.createElement('button');
+  b.className = 'chip ' + gcls;
+  b.dataset.pid = it.id;
+  b.innerHTML = `<span class="em">${it.emoji}</span>${it.name}`;
+  b.title = it.desc || it.name;
+  b.addEventListener('click', () => {
+    if (it.special === 'dice') { dice(); return; }
+    setPreset(it);
+  });
+  return b;
+}
+function renderPresetList() {
+  const list = $('effectList');
+  list.innerHTML = '';
+  // 🎲 随机放最前，随后按分组拍平成一个列表
+  for (const it of PRESETS[2].items) {
+    if (it.special === 'dice') { list.appendChild(chipEl(it, 'dice')); break; }
   }
+  PRESETS.forEach((g, gi) => {
+    for (const it of g.items) {
+      if (it.special === 'dice') continue;
+      list.appendChild(chipEl(it, GROUPCLS[gi]));
+    }
+  });
 }
 function highlightPreset(id) {
-  document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('active', b.dataset.pid === id));
+  document.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b.dataset.pid === id));
 }
 function setPreset(it) {
   activeId = it.id; activeName = it.name; customDirty = false;
@@ -689,7 +669,7 @@ function setPreset(it) {
   render();
 }
 
-/* ---------------- 滑杆面板 ---------------- */
+/* ---------------- 滑杆面板（弹层内） ---------------- */
 function renderSliders() {
   const area = $('sliderArea');
   area.innerHTML = '';
@@ -739,6 +719,15 @@ $('reverseChk').addEventListener('change', e => { P.reverse = e.checked; markCus
 $('crackleChk').addEventListener('change', e => { P.crackle = e.checked; markCustom(); scheduleRender(); });
 $('normChk').addEventListener('change', e => { P.norm = e.checked; markCustom(); scheduleRender(); });
 
+/* ---------------- 弹层开关 ---------------- */
+$('tuneBtn').addEventListener('click', () => { syncUI(); $('tunePop').classList.add('show'); });
+$('closeTune').addEventListener('click', () => $('tunePop').classList.remove('show'));
+$('helpBtn').addEventListener('click', () => $('helpPop').classList.add('show'));
+$('closeHelp').addEventListener('click', () => $('helpPop').classList.remove('show'));
+document.querySelectorAll('.pop').forEach(p => p.addEventListener('click', ev => {
+  if (ev.target === p) p.classList.remove('show');
+}));
+
 /* ---------------- 处理管线调用 ---------------- */
 function scheduleRender() {
   clearTimeout(renderTimer);
@@ -757,7 +746,7 @@ async function render() {
     const ms = performance.now() - t0;
     hideOverlay();
     updatePeaks(cvP, outData); paintAll();
-    status(`「${activeName || '自定义'}」处理完成，耗时 ${(ms / 1000).toFixed(1)}s`);
+    status(`「${activeName || '自定义'}」完成 ${(ms / 1000).toFixed(1)}s`);
     if ($('autoChk').checked) play('proc');
   } catch (e) {
     hideOverlay();
@@ -813,18 +802,16 @@ $('exportBtn').addEventListener('click', () => {
   toast('已导出 WAV（' + (blob.size / 1048576).toFixed(1) + ' MB）');
 });
 
-/* ---------------- 自定义预设 ---------------- */
+/* ---------------- 自定义预设（追加到同一列表尾部） ---------------- */
 const LSKEY = 'vc_customs_v1';
 function loadCustoms() { try { return JSON.parse(localStorage.getItem(LSKEY) || '[]'); } catch (e) { return []; } }
 function renderCustomChips() {
-  const box = $('custChips');
-  box.innerHTML = '';
-  const list = loadCustoms();
-  if (!list.length) return;
-  for (let i = 0; i < list.length; i++) {
-    const it = list[i];
-    const chip = document.createElement('span');
-    chip.className = 'cchip';
+  document.querySelectorAll('.chip.cust').forEach(el => el.remove());
+  const list = $('effectList');
+  loadCustoms().forEach((it, i) => {
+    const chip = document.createElement('button');
+    chip.className = 'chip cust';
+    chip.dataset.pid = 'cust' + i;
     chip.innerHTML = `⭐ ${it.name}<span class="x" title="删除">×</span>`;
     chip.addEventListener('click', ev => {
       if (ev.target.classList.contains('x')) {
@@ -835,10 +822,10 @@ function renderCustomChips() {
       }
       activeId = 'cust' + i; activeName = it.name; customDirty = false;
       P = Object.assign({}, DEFAULTS, it.p);
-      syncUI(); highlightPreset(null); render();
+      syncUI(); highlightPreset('cust' + i); render();
     });
-    box.appendChild(chip);
-  }
+    list.appendChild(chip);
+  });
 }
 $('saveCustBtn').addEventListener('click', () => {
   if (!activeName && !outData) { toast('先选一个效果调好再存'); return; }
@@ -849,7 +836,7 @@ $('saveCustBtn').addEventListener('click', () => {
   localStorage.setItem(LSKEY, JSON.stringify(list));
   $('custName').value = '';
   renderCustomChips();
-  toast('已保存「' + nm + '」，下次打开还能用');
+  toast('已保存「' + nm + '」，已加入效果列表');
 });
 
 /* ---------------- 🎲 随机搞怪 ---------------- */
@@ -882,7 +869,7 @@ function dice() {
 
 /* ---------------- 初始化 ---------------- */
 function init() {
-  renderPresetArea();
+  renderPresetList();
   renderSliders();
   syncUI();
   renderCustomChips();
@@ -894,6 +881,7 @@ function init() {
     updatePeaks(cvO, srcData); updatePeaks(cvP, outData);
     paintAll();
   });
+  setTimeout(() => toast('① 录音或拖入音频 → ② 点效果 → ③ 导出 WAV'), 700);
 }
 init();
 </script>
