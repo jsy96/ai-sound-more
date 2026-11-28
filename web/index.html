@@ -48,11 +48,24 @@
     border-radius:8px; padding:5px 6px; font-size:.8rem;
   }
 
-  /* ---------- 效果总列表（单列表，全可见，不滚动） ---------- */
+  /* ---------- 中部：效果列表（上）+ 微调面板（下，填满余下空间） ---------- */
   #listWrap{flex:1; display:flex; flex-direction:column; min-height:0; padding:8px 14px 2px;}
   .legend{font-size:.72rem; color:var(--tx2); display:flex; gap:14px; flex-wrap:wrap; margin-bottom:6px;}
   .dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:4px; vertical-align:0;}
-  #effectList{flex:1; display:flex; flex-wrap:wrap; gap:6px; align-content:flex-start; overflow:hidden;}
+  #effectList{display:flex; flex-wrap:wrap; gap:6px; align-content:flex-start; padding-bottom:8px;}
+  #tuneCard{
+    flex:1; min-height:0; display:flex; flex-direction:column;
+    background:linear-gradient(180deg,var(--card) 0%, var(--bg2) 100%);
+    border:1px solid var(--line); border-radius:12px;
+  }
+  .tuneHead{display:flex; justify-content:space-between; align-items:center; gap:8px;
+    padding:7px 14px 5px; font-size:.84rem; font-weight:600; color:var(--tx2);
+    border-bottom:1px solid var(--line);}
+  #tuneName{font-weight:400; font-size:.78rem; color:var(--ac2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #tuneBody{flex:1; min-height:0; overflow-y:auto; padding:2px 14px 10px;}
+  #tuneBody::-webkit-scrollbar{width:8px;}
+  #tuneBody::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px;}
+  #tuneBody::-webkit-scrollbar-track{background:transparent;}
   .chip{
     background:var(--card2); color:var(--tx); border:1px solid var(--line); border-left-width:3px;
     border-radius:9px; padding:5px 11px; font-size:.84rem; cursor:pointer; transition:all .1s;
@@ -79,20 +92,20 @@
     padding:4px 14px 8px; font-size:.7rem; color:var(--tx2);
   }
 
-  /* ---------- 弹层（微调 / 帮助） ---------- */
+  /* ---------- 弹层（帮助）+ 微调面板内部件 ---------- */
   .pop{position:fixed; inset:0; background:rgba(8,10,22,.72); backdrop-filter:blur(3px);
     display:none; align-items:center; justify-content:center; z-index:50;}
   .pop.show{display:flex;}
   .popCard{
     background:linear-gradient(180deg,var(--card) 0%, var(--bg2) 100%);
-    border:1px solid var(--line); border-radius:14px; width:min(960px,94vw);
+    border:1px solid var(--line); border-radius:14px; width:min(640px,94vw);
     max-height:92vh; display:flex; flex-direction:column; box-shadow:0 10px 40px rgba(0,0,0,.5);
   }
   .popHead{display:flex; align-items:center; justify-content:space-between; gap:10px;
     padding:10px 16px; border-bottom:1px solid var(--line); font-weight:600;}
   .popBody{padding:12px 16px; overflow:auto;}
-  .ssec{margin:8px 0 4px; font-size:.82rem; color:var(--ac2); font-weight:600;}
-  .sgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:8px 18px;}
+  .ssec{margin:6px 0 3px; font-size:.8rem; color:var(--ac2); font-weight:600;}
+  .sgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(225px,1fr)); gap:5px 16px;}
   .srow label{display:flex; justify-content:space-between; font-size:.78rem; color:var(--tx2); margin-bottom:1px;}
   .srow label .val{color:var(--tx); font-variant-numeric:tabular-nums;}
   .srow input[type=range]{width:100%; accent-color:var(--ac); height:20px;}
@@ -147,7 +160,6 @@
   <button class="btn" id="fileBtn">📁 导入</button>
   <input type="file" id="fileInput" accept="audio/*" hidden>
   <label class="chk"><input type="checkbox" id="trimChk" checked> 掐头去尾</label>
-  <button class="btn" id="tuneBtn">🎛 微调</button>
   <button class="btn" id="btnPlayO">▶ 原声</button>
   <button class="btn primary" id="btnPlayP">▶ 播放效果</button>
   <button class="btn" id="btnStop">⏹</button>
@@ -161,7 +173,7 @@
   <span id="statusEl"></span>
 </div>
 
-<!-- 全部效果：一个列表，无滚动条 -->
+<!-- 全部效果：一个列表（上） + 微调面板嵌入中部余下空间（下） -->
 <div id="listWrap">
   <div class="legend">
     <span><span class="dot" style="background:var(--or)"></span>随机 / 我的</span>
@@ -171,33 +183,13 @@
     <span style="margin-left:auto;">点任意效果立即处理 · 结果显示在下方波形</span>
   </div>
   <div id="effectList"></div>
-</div>
 
-<!-- 底部：双波形对比 -->
-<div class="bottom">
-  <div class="wavebox">
-    <div class="wlabel"><span>📥 原声（点击波形定位播放）</span><span id="durO">--:--</span></div>
-    <canvas class="wave" id="cvO"></canvas>
-  </div>
-  <div class="wavebox">
-    <div class="wlabel"><span>✨ 变声后</span><span id="durP">--:--</span></div>
-    <canvas class="wave" id="cvP"></canvas>
-  </div>
-</div>
-
-<div class="statusbar">
-  <span>ai-sound-more · 本地处理，不上传任何数据 · <span id="verFoot"></span></span>
-  <span>也可直接把音频文件拖进本页面</span>
-</div>
-
-<!-- 🎛 微调弹层 -->
-<div class="pop" id="tunePop">
-  <div class="popCard">
-    <div class="popHead">
-      <span>🎛 手动微调实验室（预设点完可再任意调，拖动自动重新处理）</span>
-      <button class="btn" id="closeTune">✕ 关闭</button>
+  <div id="tuneCard">
+    <div class="tuneHead">
+      <span>🎛 手动微调实验室 — 点预设后可任意改，拖动自动重新处理</span>
+      <span id="tuneName"></span>
     </div>
-    <div class="popBody">
+    <div id="tuneBody">
       <div id="sliderArea"></div>
       <div class="selrow">
         <label class="chk">电音调性
@@ -227,11 +219,28 @@
         <label class="chk"><input type="checkbox" id="autoChk" checked> 处理完自动试听</label>
       </div>
       <div class="custrow">
-        <input type="text" id="custName" placeholder="给当前参数起个名，存进下方效果列表…" maxlength="12">
+        <input type="text" id="custName" placeholder="给当前参数起个名，存进上方效果列表…" maxlength="12">
         <button class="btn" id="saveCustBtn">💾 存为我的预设</button>
       </div>
     </div>
   </div>
+</div>
+
+<!-- 底部：双波形对比 -->
+<div class="bottom">
+  <div class="wavebox">
+    <div class="wlabel"><span>📥 原声（点击波形定位播放）</span><span id="durO">--:--</span></div>
+    <canvas class="wave" id="cvO"></canvas>
+  </div>
+  <div class="wavebox">
+    <div class="wlabel"><span>✨ 变声后</span><span id="durP">--:--</span></div>
+    <canvas class="wave" id="cvP"></canvas>
+  </div>
+</div>
+
+<div class="statusbar">
+  <span>ai-sound-more · 本地处理，不上传任何数据 · <span id="verFoot"></span></span>
+  <span>也可直接把音频文件拖进本页面</span>
 </div>
 
 <!-- ❓ 帮助弹层 -->
@@ -241,7 +250,7 @@
     <div class="popBody helpbody">
       ① 点「🎤 录音」（浏览器会请求麦克风权限），再点一次结束；也可 📁 导入或直接把音频文件拖进页面。<br>
       ② 点上方任意效果立即处理，结果出现在底部波形；「🎲 随机搞怪」每次随机一套参数，多抽几次有惊喜。<br>
-      ③ 「🎛 微调」里 22 个滑杆任意改（拖动自动重处理），调好了可「💾 存为我的预设」加入列表。<br>
+      ③ 中部微调面板 22 个滑杆任意改（拖动自动重处理），调好了可「💾 存为我的预设」加入列表。<br>
       ④ 「▶」兼播放/暂停：暂停记住进度，再点从原位置继续（按钮显示续播时间）；「⏹」播放中=暂停，已暂停=回到开头；点波形可从任意位置开始；满意后「⬇ 导出 WAV」。<br>
       ⑤ 全程浏览器本地运算，无上传。推荐 Chrome / Edge；麦克风需要 https / localhost / 本地文件环境，否则用导入。双击 <b>start.bat</b> 一键起服务。
     </div>
@@ -258,7 +267,7 @@
 /* =====================================================================
  * 唱歌变声网页 UI（单屏布局） — ai-sound-more/web  版本见 APP_VERSION
  * ===================================================================== */
-const APP_VERSION = 'v1.0.261128-4';
+const APP_VERSION = 'v1.0.261128-5';
 
 const $ = id => document.getElementById(id);
 const verTag = $('verTag'), verFoot = $('verFoot');
@@ -326,31 +335,25 @@ const PRESETS = [
 const pct = v => Math.round(v * 100) + '%';
 const db  = v => (v > 0 ? '+' : '') + v + ' dB';
 const SLIDERS = [
-  { sec: '🎚 音高 / 速度', items: [
+  { sec: '🎚 音高 · 速度 · 电音', items: [
     { k:'semis',   label:'音高（半音）', min:-12, max:12, step:0.5, fmt:v=>(v>0?'+':'')+v+' 半音' },
     { k:'speed',   label:'速度 ×（音高随动）', min:0.5, max:1.5, step:0.01, fmt:v=>'×'+Number(v).toFixed(2) },
+    { k:'autoTune', label:'电音吸附强度', min:0, max:1, step:0.05, fmt:pct },
   ]},
-  { sec: '🪄 电音修正（音高吸附到音阶）', items: [
-    { k:'autoTune', label:'吸附强度', min:0, max:1, step:0.05, fmt:pct },
-  ]},
-  { sec: '🎛 音色均衡', items: [
+  { sec: '🎛 音色 · 机器人 · 颤音', items: [
     { k:'bassDb',  label:'低频', min:-12, max:12, step:0.5, fmt:db },
     { k:'trebleDb',label:'高频', min:-12, max:12, step:0.5, fmt:db },
     { k:'lowcut',  label:'高通（切低频）', min:0, max:800, step:10, fmt:v=>v<20?'关闭':v+' Hz' },
     { k:'highcut', label:'低通（切高频）', min:1500, max:22000, step:100, fmt:v=>v>=21500?'关闭':v+' Hz' },
     { k:'wobble',  label:'水波滤波（水下感）', min:0, max:1, step:0.05, fmt:pct },
-  ]},
-  { sec: '🤖 机器人调制', items: [
-    { k:'robotHz', label:'载波频率', min:5, max:2000, step:1, fmt:v=>v+' Hz' },
-    { k:'robotMix',label:'混合量', min:0, max:1, step:0.05, fmt:pct },
-  ]},
-  { sec: '〰 颤音 / 颤幅', items: [
+    { k:'robotHz', label:'机器载波频率', min:5, max:2000, step:1, fmt:v=>v+' Hz' },
+    { k:'robotMix',label:'机器混合量', min:0, max:1, step:0.05, fmt:pct },
     { k:'vibRate', label:'颤音速率', min:0.5, max:10, step:0.1, fmt:v=>v.toFixed(1)+' Hz' },
     { k:'vibDepth',label:'颤音深度（音高摆动）', min:0, max:6, step:0.1, fmt:v=>v<0.1?'关闭':v.toFixed(1)+' ms' },
     { k:'tremRate',label:'颤幅速率（音量摆动）', min:0.1, max:10, step:0.1, fmt:v=>v.toFixed(1)+' Hz' },
     { k:'tremDepth',label:'颤幅深度', min:0, max:1, step:0.05, fmt:pct },
   ]},
-  { sec: '🏛 空间 / 和声', items: [
+  { sec: '🏛 空间 · 和声 · 味道 · 输出', items: [
     { k:'echoTime',label:'回声时间', min:0.02, max:1.2, step:0.01, fmt:v=>Number(v).toFixed(2)+' s' },
     { k:'echoFb',  label:'回声反馈', min:0, max:0.85, step:0.05, fmt:pct },
     { k:'echoMix', label:'回声混合', min:0, max:1, step:0.05, fmt:pct },
@@ -360,15 +363,11 @@ const SLIDERS = [
     { k:'harmUp',  label:'上方八度和声', min:0, max:1, step:0.05, fmt:pct },
     { k:'harmDown',label:'下方八度和声', min:0, max:1, step:0.05, fmt:pct },
     { k:'widen',   label:'声场扩展（立体声）', min:0, max:1, step:0.05, fmt:pct },
-  ]},
-  { sec: '🌶 味道 / 杂质', items: [
     { k:'drive',   label:'失真强度', min:0, max:20, step:0.5, fmt:v=>v<0.5?'关闭':'×'+v },
     { k:'distMix', label:'失真混合', min:0, max:1, step:0.05, fmt:pct },
     { k:'noise',   label:'白噪声', min:0, max:0.3, step:0.005, fmt:v=>v<0.005?'关闭':Math.round(v/0.3*100)+'%' },
     { k:'whisper', label:'气声化', min:0, max:1, step:0.05, fmt:pct },
     { k:'wow',     label:'抖晃（磁带味）', min:0, max:1, step:0.05, fmt:pct },
-  ]},
-  { sec: '📤 输出', items: [
     { k:'volDb',   label:'音量', min:-18, max:6, step:0.5, fmt:db },
   ]},
 ];
@@ -740,9 +739,13 @@ function syncUI() {
   $('reverseChk').checked = !!P.reverse;
   $('crackleChk').checked = !!P.crackle;
   $('normChk').checked = P.norm !== false;
+  updateTuneName();
 }
 function markCustom() {
-  if (activeName && !customDirty) { customDirty = true; activeName += '·改'; }
+  if (activeName && !customDirty) { customDirty = true; activeName += '·改'; updateTuneName(); }
+}
+function updateTuneName() {
+  $('tuneName').textContent = activeName ? '当前：' + activeName : '';
 }
 $('atKey').addEventListener('change', e => { P.atKey = +e.target.value; markCustom(); scheduleRender(); });
 $('atScale').addEventListener('change', e => { P.atScale = e.target.value; markCustom(); scheduleRender(); });
@@ -751,9 +754,7 @@ $('reverseChk').addEventListener('change', e => { P.reverse = e.checked; markCus
 $('crackleChk').addEventListener('change', e => { P.crackle = e.checked; markCustom(); scheduleRender(); });
 $('normChk').addEventListener('change', e => { P.norm = e.checked; markCustom(); scheduleRender(); });
 
-/* ---------------- 弹层开关 ---------------- */
-$('tuneBtn').addEventListener('click', () => { syncUI(); $('tunePop').classList.add('show'); });
-$('closeTune').addEventListener('click', () => $('tunePop').classList.remove('show'));
+/* ---------------- 帮助弹层 ---------------- */
 $('helpBtn').addEventListener('click', () => $('helpPop').classList.add('show'));
 $('closeHelp').addEventListener('click', () => $('helpPop').classList.remove('show'));
 document.querySelectorAll('.pop').forEach(p => p.addEventListener('click', ev => {
